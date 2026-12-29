@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数学 - 三角函数</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #1a1a2e;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100vh;
+  font-family: "Microsoft YaHei", sans-serif; overflow: hidden;
+}
+.title { color: #fff; font-size: 22px; margin-bottom: 8px; letter-spacing: 2px; }
+.sub { color: #aaa; font-size: 13px; margin-bottom: 20px; }
+canvas { background: transparent; border-radius: 12px; display: block; }
+.ctrl-bar { display: flex; gap: 12px; margin-top: 16px; }
+.btn { padding: 8px 24px; border: none; border-radius: 20px; font-size: 14px; cursor: pointer; font-family: inherit; }
+.btn-blue { background: #4285f4; color: #fff; }
+.btn-blue:hover { background: #3367d6; }
+.btn-gray { background: #444; color: #ccc; }
+.btn-gray:hover { background: #555; }
+.slider-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: #ccc; font-size: 13px; }
+input[type=range] { width: 240px; }
+.hint { color: #888; font-size: 12px; margin-top: 10px; }
+.func-btns { display: flex; gap: 8px; margin-top: 12px; }
+.func-btn { padding: 6px 16px; border: 1px solid #555; border-radius: 16px; background: #333; color: #ccc; font-size: 13px; cursor: pointer; font-family: inherit; }
+.func-btn.active { background: #4285f4; color: #fff; border-color: #4285f4; }
+</style>
+</head>
+<body>
+<div class="title">📐 数学：三角函数图像（y = A·sin(ωx + φ)）</div>
+<div class="sub">调整振幅、频率、初相位，观察波形变化</div>
+<canvas id="lab" width="800" height="360"></canvas>
+<div class="slider-row">
+  <label>A（振幅）：</label><input type="range" id="sldA" min="20" max="120" value="80">
+  <label>ω（频率）：</label><input type="range" id="sldW" min="1" max="6" value="2" step="0.5">
+  <label>φ（初相）：</label><input type="range" id="sldP" min="0" max="628" value="0" step="1">
+</div>
+<div class="func-btns">
+  <button class="func-btn active" data-fn="sin">y = sin(x)</button>
+  <button class="func-btn" data-fn="cos">y = cos(x)</button>
+  <button class="func-btn" data-fn="tan">y = tan(x)</button>
+</div>
+<div class="ctrl-bar">
+  <button class="btn btn-blue" id="btnAnim">▶ 动画</button>
+  <button class="btn btn-gray" id="btnReset">↺ 重置</button>
+</div>
+<div class="hint" id="hint">提示：拖动滑块实时调整参数，观察波形变化</div>
+
+<script>
+const canvas = document.getElementById('lab');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const CX = W / 2, CY = H / 2;
+
+let A = 80, omega = 2, phi = 0;
+let fn = 'sin';
+let animating = false, phase = 0;
+
+function drawGrid() {
+  ctx.clearRect(0, 0, W, H);
+  // 背景格
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 30) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 30) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  // 坐标轴
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, CY); ctx.lineTo(W, CY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(CX, 0); ctx.lineTo(CX, H); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '12px Microsoft YaHei';
+  ctx.fillText('x', W - 20, CY - 8);
+  ctx.fillText('y', CX + 8, 20);
+}
+
+function drawFn() {
+  const scaleX = 40; // 每单位像素
+  const scaleY = A;
+  const phaseShift = phase;
+
+  ctx.strokeStyle = '#4285f4';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  let first = true;
+  for (let px = 0; px <= W; px += 1) {
+    const x = (px - CX) / scaleX;
+    let y = 0;
+    if (fn === 'sin') y = Math.sin(omega * x + phi + phaseShift);
+    else if (fn === 'cos') y = Math.cos(omega * x + phi + phaseShift);
+    else if (fn === 'tan') y = Math.tan(omega * x + phi + phaseShift);
+    if (Math.abs(y) > 3) y = NaN;
+    if (!isNaN(y)) {
+      const py = CY - y * scaleY;
+      if (first) { ctx.moveTo(px, py); first = false; }
+      else ctx.lineTo(px, py);
+    } else { first = true; }
+  }
+  ctx.stroke();
+
+  // 绘制振幅标注
+  ctx.strokeStyle = 'rgba(66,133,244,0.4)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(0, CY - scaleY); ctx.lineTo(W, CY - scaleY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, CY + scaleY); ctx.lineTo(W, CY + scaleY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#4285f4';
+  ctx.font = '11px Microsoft YaHei';
+  ctx.fillText('A', W - 30, CY - scaleY - 5);
+  ctx.fillText('-A', W - 35, CY + scaleY + 14);
+
+  // 公式显示
+  const fnName = fn;
+  const phiStr = phi >= 0 ? `+ ${(phi / Math.PI).toFixed(2)}π` : `- ${((-phi) / Math.PI).toFixed(2)}π`;
+  const omegaStr = omega === 1 ? '' : `·${omega}`;
+  ctx.fillStyle = '#fff';
+  ctx.font = '18px Microsoft YaHei';
+  ctx.fillText(`y = ${A / scaleY}·${fnName}(${omegaStr}x ${phiStr})`, 30, 30);
+
+  // 当前相位点
+  const curX = CX + phase / omega * scaleX;
+  const curY = CY - A * Math.sin(phase + phi);
+  ctx.fillStyle = '#ff5722';
+  ctx.beginPath(); ctx.arc(curX % W, CY, 4, 0, Math.PI * 2); ctx.fill();
+}
+
+function loop() {
+  drawGrid();
+  drawFn();
+  if (animating) {
+    phase += 0.05;
+    if (phase > Math.PI * 2) phase -= Math.PI * 2;
+  }
+  requestAnimationFrame(loop);
+}
+
+['sldA','sldW','sldP'].forEach(id => {
+  document.getElementById(id).addEventListener('input', e => {
+    A = parseInt(document.getElementById('sldA').value);
+    omega = parseFloat(document.getElementById('sldW').value);
+    phi = parseInt(document.getElementById('sldP').value) / 100;
+  });
+});
+document.querySelectorAll('.func-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.func-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    fn = btn.dataset.fn;
+  });
+});
+document.getElementById('btnAnim').addEventListener('click', () => {
+  animating = !animating;
+  document.getElementById('btnAnim').textContent = animating ? '⏸ 暂停' : '▶ 动画';
+});
+document.getElementById('btnReset').addEventListener('click', () => {
+  A = 80; omega = 2; phi = 0; phase = 0; animating = false;
+  document.getElementById('sldA').value = 80;
+  document.getElementById('sldW').value = 2;
+  document.getElementById('sldP').value = 0;
+  document.getElementById('btnAnim').textContent = '▶ 动画';
+});
+
+loop();
+</script>
+</body>
+</html>

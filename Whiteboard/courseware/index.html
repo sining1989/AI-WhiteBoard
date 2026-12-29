@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 课件中心</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 100vh;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif; overflow: auto;
+}
+.header { text-align: center; margin-bottom: 40px; }
+.title { color: #fff; font-size: 32px; letter-spacing: 6px; margin-bottom: 8px; }
+.sub { color: rgba(255,255,255,0.5); font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 960px; padding: 20px; }
+.card {
+  background: rgba(255,255,255,0.07); border-radius: 20px; padding: 32px 24px;
+  text-align: center; cursor: pointer; transition: all 0.3s;
+  border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px);
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--c1), var(--c2));
+  opacity: 0; transition: opacity 0.3s;
+}
+.card:hover::before { opacity: 1; }
+.card:hover { background: rgba(255,255,255,0.12); transform: translateY(-6px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+.card-icon { font-size: 52px; margin-bottom: 14px; }
+.card-title { color: #fff; font-size: 18px; margin-bottom: 6px; }
+.card-sub { color: rgba(255,255,255,0.5); font-size: 12px; }
+.card-count { display: inline-block; margin-top: 12px; padding: 3px 10px; border-radius: 10px; font-size: 11px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="title">📚 课件中心</div>
+  <div class="sub">选择学科，开始互动学习之旅</div>
+</div>
+<div class="grid">
+  <div class="card" style="--c1:#ff6b6b;--c2:#ee5a24" onclick="loadCourse('chem')">
+    <div class="card-icon">🧪</div>
+    <div class="card-title">化学</div>
+    <div class="card-sub">实验动画 · 分子反应</div>
+    <div class="card-count">4 个课件</div>
+  </div>
+  <div class="card" style="--c1:#4fc3f7;--c2:#0288d1" onclick="loadCourse('phys')">
+    <div class="card-icon">🔬</div>
+    <div class="card-title">物理</div>
+    <div class="card-sub">光学 · 力学 · 电磁学</div>
+    <div class="card-count">3 个课件</div>
+  </div>
+  <div class="card" style="--c1:#a8e6cf;--c2:#66bb6a" onclick="loadCourse('math')">
+    <div class="card-icon">📐</div>
+    <div class="card-title">数学</div>
+    <div class="card-sub">函数图像 · 几何证明</div>
+    <div class="card-count">3 个课件</div>
+  </div>
+  <div class="card" style="--c1:#ffd93d;--c2:#ff9f43" onclick="loadCourse('chinese')">
+    <div class="card-icon">📜</div>
+    <div class="card-title">语文</div>
+    <div class="card-sub">古诗词 · 文言文 · 阅读</div>
+    <div class="card-count">6 篇诗词</div>
+  </div>
+  <div class="card" style="--c1:#a29bfe;--c2:#6c5ce7" onclick="loadCourse('english')">
+    <div class="card-icon">📖</div>
+    <div class="card-title">英语</div>
+    <div class="card-sub">词汇速记 · 语法解析</div>
+    <div class="card-count">18 个词汇</div>
+  </div>
+  <div class="card" style="--c1:#fd79a8;--c2:#e84393" onclick="loadCourse('bio')">
+    <div class="card-icon">🧬</div>
+    <div class="card-title">生物</div>
+    <div class="card-sub">细胞 · 遗传 · 生态</div>
+    <div class="card-count">敬请期待</div>
+  </div>
+</div>
+<script>
+function loadCourse(subject) {
+  // 通知 Qt 加载对应课件
+  if (window.qtCallback) window.qtCallback(subject);
+}
+</script>
+</body>
+</html>

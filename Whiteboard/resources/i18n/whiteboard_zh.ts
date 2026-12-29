@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="zh_CN">
+<context>
+    <name>MainWindow</name>
+    <message>
+        <source>白板工具</source>
+        <translation>白板工具</translation>
+    </message>
+    <message>
+        <source>新建</source>
+        <translation>新建</translation>
+    </message>
+    <message>
+        <source>打开</source>
+        <translation>打开</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>导出</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <source>语言</source>
+        <translation>语言</translation>
+    </message>
+    <message>
+        <source>关于</source>
+        <translation>关于</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>确定</source>
+        <translation>确定</translation>
+    </message>
+    <message>
+        <source>退出</source>
+        <translation>退出</translation>
+    </message>
+</context>
+<context>
+    <name>ToolBar</name>
+    <message>
+        <source>画笔</source>
+        <translation>画笔</translation>
+    </message>
+    <message>
+        <source>橡皮擦</source>
+        <translation>橡皮擦</translation>
+    </message>
+    <message>
+        <source>形状</source>
+        <translation>形状</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>工具</translation>
+    </message>
+    <message>
+        <source>文字</source>
+        <translation>文字</translation>
+    </message>
+    <message>
+        <source>选择</source>
+        <translation>选择</translation>
+    </message>
+    <message>
+        <source>网页</source>
+        <translation>网页</translation>
+    </message>
+    <message>
+        <source>撤销</source>
+        <translation>撤销</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>重做</translation>
+    </message>
+    <message>
+        <source>清空</source>
+        <translation>清空</translation>
+    </message>
+    <message>
+        <source>背景</source>
+        <translation>背景</translation>
+    </message>
+    <message>
+        <source>更多</source>
+        <translation>更多</translation>
+    </message>
+    <message>
+        <source>放大</source>
+        <translation>放大</translation>
+    </message>
+    <message>
+        <source>缩小</source>
+        <translation>缩小</translation>
+    </message>
+    <message>
+        <source>重置</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <source>全屏</source>
+        <translation>全屏</translation>
+    </message>
+    <message>
+        <source>白板</source>
+        <translation>白板</translation>
+    </message>
+    <message>
+        <source>桌面</source>
+        <translation>桌面</translation>
+    </message>
+    <message>
+        <source>文档</source>
+        <translation>文档</translation>
+    </message>
+    <message>
+        <source>截图</source>
+        <translation>截图</translation>
+    </message>
+    <message>
+        <source>键盘</source>
+        <translation>键盘</translation>
+    </message>
+    <message>
+        <source>录屏</source>
+        <translation>录屏</translation>
+    </message>
+</context>
+<context>
+    <name>Tools</name>
+    <message>
+        <source>钢笔</source>
+        <translation>钢笔</translation>
+    </message>
+    <message>
+        <source>毛笔</source>
+        <translation>毛笔</translation>
+    </message>
+    <message>
+        <source>荧光笔</source>
+        <translation>荧光笔</translation>
+    </message>
+    <message>
+        <source>书法</source>
+        <translation>书法</translation>
+    </message>
+    <message>
+        <source>直尺</source>
+        <translation>直尺</translation>
+    </message>
+    <message>
+        <source>三角尺</source>
+        <translation>三角尺</translation>
+    </message>
+    <message>
+        <source>量角器</source>
+        <translation>量角器</translation>
+    </message>
+    <message>
+        <source>圆规</source>
+        <translation>圆规</translation>
+    </message>
+    <message>
+        <source>放大镜</source>
+        <translation>放大镜</translation>
+    </message>
+    <message>
+        <source>遮罩</source>
+        <translation>遮罩</translation>
+    </message>
+    <message>
+        <source>直线</source>
+        <translation>直线</translation>
+    </message>
+    <message>
+        <source>矩形</source>
+        <translation>矩形</translation>
+    </message>
+    <message>
+        <source>椭圆</source>
+        <translation>椭圆</translation>
+    </message>
+    <message>
+        <source>三角形</source>
+        <translation>三角形</translation>
+    </message>
+    <message>
+        <source>菱形</source>
+        <translation>菱形</translation>
+    </message>
+    <message>
+        <source>星形</source>
+        <translation>星形</translation>
+    </message>
+    <message>
+        <source>箭头</source>
+        <translation>箭头</translation>
+    </message>
+    <message>
+        <source>云朵</source>
+        <translation>云朵</translation>
+    </message>
+    <message>
+        <source>心形</source>
+        <translation>心形</translation>
+    </message>
+    <message>
+        <source>十字</source>
+        <translation>十字</translation>
+    </message>
+</context>
+<context>
+    <name>Background</name>
+    <message>
+        <source>米字格</source>
+        <translation>米字格</translation>
+    </message>
+    <message>
+        <source>网格</source>
+        <translation>网格</translation>
+    </message>
+    <message>
+        <source>点阵</source>
+        <translation>点阵</translation>
+    </message>
+    <message>
+        <source>黑板</source>
+        <translation>黑板</translation>
+    </message>
+    <message>
+        <source>暗格</source>
+        <translation>暗格</translation>
+    </message>
+    <message>
+        <source>黑横线</source>
+        <translation>黑横线</translation>
+    </message>
+    <message>
+        <source>浅灰</source>
+        <translation>浅灰</translation>
+    </message>
+    <message>
+        <source>纯白</source>
+        <translation>纯白</translation>
+    </message>
+</context>
+<context>
+    <name>Status</name>
+    <message>
+        <source>桌面模式</source>
+        <translation>桌面模式</translation>
+    </message>
+    <message>
+        <source>桌面模式：%1 - 左键绘制，ESC取消，Enter保存</source>
+        <translation>桌面模式：%1 - 左键绘制，ESC取消，Enter保存</translation>
+    </message>
+    <message>
+        <source>桌面绘制已取消</source>
+        <translation>桌面绘制已取消</translation>
+    </message>
+    <message>
+        <source>桌面绘制已保存到白板</source>
+        <translation>桌面绘制已保存到白板</translation>
+    </message>
+    <message>
+        <source>已切换到白板模式</source>
+        <translation>已切换到白板模式</translation>
+    </message>
+    <message>
+        <source>已切换到网页标注模式</source>
+        <translation>已切换到网页标注模式</translation>
+    </message>
+    <message>
+        <source>录制中</source>
+        <translation>录制中</translation>
+    </message>
+    <message>
+        <source>已暂停</source>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <source>未录制</source>
+        <translation>未录制</translation>
+    </message>
+    <message>
+        <source>截图已保存</source>
+        <translation>截图已保存</translation>
+    </message>
+    <message>
+        <source>截图已复制到剪贴板</source>
+        <translation>截图已复制到剪贴板</translation>
+    </message>
+</context>
+<context>
+    <name>Recorder</name>
+    <message>
+        <source>录屏</source>
+        <translation>录屏</translation>
+    </message>
+    <message>
+        <source>开始录制</source>
+        <translation>开始录制</translation>
+    </message>
+    <message>
+        <source>停止录制</source>
+        <translation>停止录制</translation>
+    </message>
+    <message>
+        <source>暂停录制</source>
+        <translation>暂停录制</translation>
+    </message>
+    <message>
+        <source>继续录制</source>
+        <translation>继续录制</translation>
+    </message>
+    <message>
+        <source>FFmpeg 未找到</source>
+        <translation>FFmpeg 未找到</translation>
+    </message>
+    <message>
+        <source>FFmpeg 下载：https://ffmpeg.org/download.html</source>
+        <translation>FFmpeg 下载：https://ffmpeg.org/download.html</translation>
+    </message>
+    <message>
+        <source>FFmpeg 路径无效或无法启动：%1</source>
+        <translation>FFmpeg 路径无效或无法启动：%1</translation>
+    </message>
+</context>
+<context>
+    <name>Document</name>
+    <message>
+        <source>文档</source>
+        <translation>文档</translation>
+    </message>
+    <message>
+        <source>已在白板中嵌入文档视图</source>
+        <translation>已在白板中嵌入文档视图</translation>
+    </message>
+    <message>
+        <source>安装 LibreOffice 可获得更好的转换效果</source>
+        <translation>安装 LibreOffice 可获得更好的转换效果</translation>
+    </message>
+    <message>
+        <source>LibreOffice 转换超时</source>
+        <translation>LibreOffice 转换超时</translation>
+    </message>
+    <message>
+        <source>无法创建临时目录</source>
+        <translation>无法创建临时目录</translation>
+    </message>
+    <message>
+        <source>PDF文件 (*.pdf)</source>
+        <translation>PDF文件 (*.pdf)</translation>
+    </message>
+    <message>
+        <source>Word文档 (*.doc *.docx)</source>
+        <translation>Word文档 (*.doc *.docx)</translation>
+    </message>
+    <message>
+        <source>Excel表格 (*.xlsx *.xls)</source>
+        <translation>Excel表格 (*.xlsx *.xls)</translation>
+    </message>
+    <message>
+        <source>PPT演示文稿 (*.ppt *.pptx)</source>
+        <translation>PPT演示文稿 (*.ppt *.pptx)</translation>
+    </message>
+</context>
+<context>
+    <name>Export</name>
+    <message>
+        <source>导出</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>导出成功</source>
+        <translation>导出成功</translation>
+    </message>
+    <message>
+        <source>导出失败</source>
+        <translation>导出失败</translation>
+    </message>
+    <message>
+        <source>PNG图片 (*.png)</source>
+        <translation>PNG图片 (*.png)</translation>
+    </message>
+    <message>
+        <source>JPG图片 (*.jpg *.jpeg)</source>
+        <translation>JPG图片 (*.jpg *.jpeg)</translation>
+    </message>
+    <message>
+        <source>SVG矢量图 (*.svg)</source>
+        <translation>SVG矢量图 (*.svg)</translation>
+    </message>
+    <message>
+        <source>PDF文档 (*.pdf)</source>
+        <translation>PDF文档 (*.pdf)</translation>
+    </message>
+</context>
+<context>
+    <name>Settings</name>
+    <message>
+        <source>设置</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <source>界面语言</source>
+        <translation>界面语言</translation>
+    </message>
+    <message>
+        <source>默认笔宽</source>
+        <translation>默认笔宽</translation>
+    </message>
+    <message>
+        <source>默认大小</source>
+        <translation>默认大小</translation>
+    </message>
+    <message>
+        <source>中文</source>
+        <translation>中文</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>English</translation>
+    </message>
+</context>
+<context>
+    <name>About</name>
+    <message>
+        <source>关于白板工具</source>
+        <translation>关于白板工具</translation>
+    </message>
+    <message>
+        <source>白板工具 v2.0</source>
+        <translation>白板工具 v2.0</translation>
+    </message>
+    <message>
+        <source>开发环境：Qt5 + VS2017 + C++14 + Windows</source>
+        <translation>开发环境：Qt5 + VS2017 + C++14 + Windows</translation>
+    </message>
+    <message>
+        <source>作者：老朱</source>
+        <translation>作者：老朱</translation>
+    </message>
+</context>
+</TS>

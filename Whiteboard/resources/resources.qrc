@@ -1,0 +1,10 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/placeholder.txt</file>
+        <file>icons/closetab.png</file>
+        <file>icons/OpenBoard.ico</file>
+        <file>icons/OpenBoardDoc.ico</file>
+        <file>i18n/whiteboard_zh.qm</file>
+        <file>i18n/whiteboard_en.qm</file>
+    </qresource>
+</RCC>

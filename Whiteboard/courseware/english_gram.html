@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>英语 - 语法专项突破</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0d1117; min-height:100vh; font-family:"Microsoft YaHei","Segoe UI",sans-serif;
+  color:#e6edf3; overflow-y:auto; user-select:none; }
+.container { max-width:760px; margin:0 auto; padding:20px; }
+h1 { font-size:22px; text-align:center; color:#4285f4; margin-bottom:4px; }
+.sub { text-align:center; color:#7d8590; font-size:13px; margin-bottom:16px; }
+.tabs { display:flex; gap:0; }
+.tab-btn { flex:1; padding:9px; background:#161b22; border:1px solid #30363d; cursor:pointer;
+  font-size:13px; color:#8b949e; font-family:inherit; transition:.2s; }
+.tab-btn.active { background:#1f6feb; color:#fff; border-color:#1f6feb; }
+.tab-panel { background:#161b22; border:1px solid #30363d; padding:16px; border-radius:0 0 8px 8px; }
+.section { margin-bottom:20px; }
+.section-title { font-size:15px; color:#79c0ff; font-weight:bold; margin-bottom:10px; border-left:3px solid #1f6feb; padding-left:8px; }
+.grammar-card { background:#0d1117; border:1px solid #21262d; border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+.rule-title { color:#ffa657; font-size:14px; font-weight:bold; margin-bottom:6px; }
+.rule-body { font-size:13px; line-height:1.9; color:#c9d1d9; }
+.example { background:#1c2128; border-left:3px solid #388bfd; padding:6px 10px; border-radius:0 4px 4px 0; margin:6px 0; font-size:13px; }
+.example em { color:#79c0ff; font-style:normal; }
+.example .trans { color:#7d8590; font-size:12px; display:block; }
+.highlight { color:#ffa657; font-weight:bold; }
+.quiz-card { background:#0d1117; border:1px solid #21262d; border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+.quiz-q { font-size:14px; color:#e6edf3; margin-bottom:8px; }
+.blank { display:inline-block; border-bottom:2px solid #388bfd; min-width:60px; text-align:center; color:#388bfd; }
+.opts { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.opts button {
+  padding:5px 14px; background:#21262d; border:1px solid #30363d; border-radius:5px;
+  color:#c9d1d9; cursor:pointer; font-size:13px; font-family:inherit; transition:.15s;
+}
+.opts button:hover { background:#1f6feb; color:#fff; border-color:#1f6feb; }
+.opts button.correct { background:#1a472a; color:#3fb950; border-color:#238636; }
+.opts button.wrong { background:#490202; color:#f85149; border-color:#6e1e1e; }
+.result { font-size:12px; margin-top:5px; min-height:18px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🔤 英语语法专项突破</h1>
+<div class="sub">从句 · 非谓语动词 · 虚拟语气 · 高考真题演练</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('s1')">定语从句</button>
+  <button class="tab-btn" onclick="showTab('s2')">非谓语动词</button>
+  <button class="tab-btn" onclick="showTab('s3')">虚拟语气</button>
+  <button class="tab-btn" onclick="showTab('s4')">练习</button>
+</div>
+
+<!-- 定语从句 -->
+<div class="tab-panel" id="s1">
+<div class="section">
+<div class="section-title">📌 关系代词选用规则</div>
+<div class="grammar-card">
+  <div class="rule-title">who / whom / whose / which / that</div>
+  <div class="rule-body">
+    <table style="width:100%;font-size:13px;border-collapse:collapse;">
+      <tr style="color:#79c0ff;border-bottom:1px solid #21262d;">
+        <th style="padding:5px;text-align:left">关系词</th><th>先行词</th><th>句中成分</th>
+      </tr>
+      <tr><td style="padding:5px;color:#ffa657">who</td><td>人</td><td>主语/宾语</td></tr>
+      <tr><td style="padding:5px;color:#ffa657">whom</td><td>人</td><td>宾语（正式）</td></tr>
+      <tr><td style="padding:5px;color:#ffa657">whose</td><td>人/物</td><td>定语</td></tr>
+      <tr><td style="padding:5px;color:#ffa657">which</td><td>物/动物</td><td>主语/宾语</td></tr>
+      <tr><td style="padding:5px;color:#ffa657">that</td><td>人/物</td><td>主语/宾语（不用于非限制）</td></tr>
+    </table>
+  </div>
+</div>
+<div class="grammar-card">
+  <div class="rule-title">⚠️ 只用 that 的情形</div>
+  <div class="rule-body">
+    先行词含有不定代词（all, everything, nothing, the only…）；先行词为人+物并列；先行词被最高级/序数词修饰时。
+    <div class="example">This is <em>the best</em> movie <span class="highlight">that</span> I've ever seen.
+      <span class="trans">这是我看过的最好的电影。（the best 修饰先行词，用 that）</span>
+    </div>
+  </div>
+</div>
+<div class="grammar-card">
+  <div class="rule-title">⚠️ 只用 which 的情形</div>
+  <div class="rule-body">介词后只能用 which；非限制性定语从句中修饰物用 which。
+    <div class="example">The book, <span class="highlight">which</span> I bought yesterday, is great.
+      <span class="trans">那本书（我昨天买的）非常好。（非限制性从句）</span>
+    </div>
+    <div class="example">This is the tool <span class="highlight">with which</span> he fixed the car.
+      <span class="trans">这是他修车用的工具。（介词+which）</span>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- 非谓语动词 -->
+<div class="tab-panel" id="s2" style="display:none">
+<div class="section">
+<div class="section-title">📌 to do / doing / done 三者辨析</div>
+<div class="grammar-card">
+  <div class="rule-title">to do — 不定式</div>
+  <div class="rule-body">
+    表示<span class="highlight">将来/目的/意图</span>（ask, tell, want, decide, hope...后接）
+    <div class="example">She decided <span class="highlight">to study</span> abroad.
+      <span class="trans">她决定出国留学。（表将来的动作）</span>
+    </div>
+  </div>
+</div>
+<div class="grammar-card">
+  <div class="rule-title">doing — 动名词/现在分词</div>
+  <div class="rule-body">
+    动名词：表示<span class="highlight">习惯/完成</span>的动作（enjoy, finish, avoid, suggest... 后接）<br>
+    现在分词：<span class="highlight">与谓语同时/主动</span>进行的动作
+    <div class="example">He enjoys <span class="highlight">reading</span> novels. &nbsp;（动名词，宾语）</div>
+    <div class="example">She sat there <span class="highlight">crying</span>. &nbsp;（现在分词，伴随状语）</div>
+  </div>
+</div>
+<div class="grammar-card">
+  <div class="rule-title">done — 过去分词</div>
+  <div class="rule-body">
+    表示<span class="highlight">被动/已完成</span>的动作
+    <div class="example">The window <span class="highlight">broken</span> by the ball was repaired. 
+      <span class="trans">被球打破的窗户修好了。（被动）</span>
+    </div>
+    <div class="example"><span class="highlight">Tired</span> and hungry, he fell asleep. &nbsp;（过去分词做状语，表原因）</div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- 虚拟语气 -->
+<div class="tab-panel" id="s3" style="display:none">
+<div class="section">
+<div class="section-title">📌 虚拟语气公式总结</div>
+<div class="grammar-card">
+  <div class="rule-title">与现在/将来事实相反</div>
+  <div class="rule-body">
+    条件从句：<span class="highlight">did/were</span>；主句：<span class="highlight">would/could/might + do</span>
+    <div class="example">If I <span class="highlight">were</span> you, I <span class="highlight">would study</span> harder.
+      <span class="trans">如果我是你，我会更努力学习。（be 动词一律用 were）</span>
+    </div>
+  </div>
+</div>
+<div class="grammar-card">
+  <div class="rule-title">与过去事实相反</div>
+  <div class="rule-body">
+    条件从句：<span class="highlight">had done</span>；主句：<span class="highlight">would/could/might have done</span>
+    <div class="example">If he <span class="highlight">had studied</span> harder, he <span class="highlight">would have passed</span> the exam.
+      <span class="trans">如果他当时更努力，就会通过考试了。</span>
+    </div>
+  </div>
+</div>
+<div class="grammar-card">
+  <div class="rule-title">wish / as if 后的虚拟</div>
+  <div class="rule-body">
+    wish + 从句：对现在→<span class="highlight">did</span>；对过去→<span class="highlight">had done</span>；对将来→<span class="highlight">would do</span>
+    <div class="example">I wish I <span class="highlight">could fly</span>.　（现在不能飞）</div>
+    <div class="example">She talks as if she <span class="highlight">knew</span> everything.　（实际上她不知道）</div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- 练习 -->
+<div class="tab-panel" id="s4" style="display:none">
+<div id="quizArea"></div>
+</div>
+</div>
+
+<script>
+function showTab(id) {
+  ['s1','s2','s3','s4'].forEach(t => {
+    document.getElementById(t).style.display = t===id ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['s1','s2','s3','s4'][i]===id);
+  });
+}
+
+const quizzes = [
+  { q: 'The scientist _____ has won the Nobel Prize is my teacher.', blank:'_____', opts:['who','which','whom','whose'], ans:0, explain:'"scientist" 是人，关系词作主语，用 who。' },
+  { q: 'If I _____ more time yesterday, I would have helped you.', blank:'_____', opts:['have had','had had','have','had'], ans:1, explain:'与过去相反的假设，条件从句用 had + 过去分词。' },
+  { q: 'She kept _____ during the meeting.', blank:'_____', opts:['to talk','talking','talked','talk'], ans:1, explain:'"keep doing sth" 为固定搭配，表示"持续做某事"。' },
+  { q: '_____ in 1990, the bridge has served the city for 30 years.', blank:'_____', opts:['Built','Building','To build','Having built'], ans:0, explain:'bridge 与 build 是被动关系，且动作在前，用过去分词作状语。' },
+  { q: 'This is the only solution _____ can solve the problem.', blank:'_____', opts:['which','who','that','what'], ans:2, explain:'先行词被 "the only" 修饰时，只能用 that 引导定语从句。' },
+];
+
+const qa = document.getElementById('quizArea');
+quizzes.forEach((q,qi) => {
+  const d = document.createElement('div'); d.className='quiz-card';
+  d.innerHTML = `<div class="quiz-q">${qi+1}. ${q.q.replace(q.blank,'<span class="blank">　　　</span>')}</div>
+    <div class="opts" id="qo${qi}"></div>
+    <div class="result" id="qr${qi}"></div>`;
+  qa.appendChild(d);
+  const oDiv = d.querySelector(`#qo${qi}`);
+  q.opts.forEach((opt,oi) => {
+    const btn = document.createElement('button');
+    btn.textContent = opt;
+    btn.onclick = function() {
+      oDiv.querySelectorAll('button').forEach(b=>b.disabled=true);
+      if(oi===q.ans){ btn.classList.add('correct'); document.getElementById('qr'+qi).innerHTML='✅ 正确！'+q.explain; document.getElementById('qr'+qi).style.color='#3fb950'; }
+      else { btn.classList.add('wrong'); oDiv.querySelectorAll('button')[q.ans].classList.add('correct'); document.getElementById('qr'+qi).innerHTML='❌ 应选 '+q.opts[q.ans]+'。'+q.explain; document.getElementById('qr'+qi).style.color='#f85149'; }
+    };
+    oDiv.appendChild(btn);
+  });
+});
+</script>
+</body>
+</html>

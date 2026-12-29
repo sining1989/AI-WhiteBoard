@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>化学实验 - 液体转移</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #1a1a2e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  font-family: "Microsoft YaHei", sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+.lab-title {
+  color: #fff;
+  font-size: 22px;
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+}
+.lab-sub {
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+.canvas-wrap {
+  position: relative;
+  width: 700px;
+  height: 420px;
+}
+canvas {
+  background: transparent;
+  border-radius: 12px;
+}
+.ctrl-bar {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+.btn {
+  padding: 8px 24px;
+  border: none;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.btn-start {
+  background: #4285f4;
+  color: #fff;
+}
+.btn-start:hover { background: #3367d6; }
+.btn-reset {
+  background: #444;
+  color: #ccc;
+}
+.btn-reset:hover { background: #555; }
+.hint {
+  color: #888;
+  font-size: 12px;
+  margin-top: 12px;
+}
+</style>
+</head>
+<body>
+
+<div class="lab-title">🧪 化学实验：液体转移（倾倒法）</div>
+<div class="lab-sub">拖动量杯倒液，观察液体流动</div>
+
+<div class="canvas-wrap">
+  <canvas id="lab" width="700" height="420"></canvas>
+</div>
+
+<div class="ctrl-bar">
+  <button class="btn btn-start" id="btnStart">▶ 开始实验</button>
+  <button class="btn btn-reset" id="btnReset">↺ 重置</button>
+</div>
+<div class="hint" id="hint">提示：点击"开始实验"，然后拖动量杯倾斜倒液</div>
+
+<script>
+// ========== 动画引擎 ==========
+const canvas = document.getElementById('lab');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+let state = 'idle'; // idle | pouring | done
+let cupX = 480, cupY = 80, cupAngle = 0, cupTilt = 0; // 量杯
+let beakerX = 120, beakerY = 100; // 烧杯（固定）
+let pourProgress = 0; // 0~1
+let liquidLevel = 0.15; // 烧杯内液位 0~0.8
+let dripX = 0, dripY = 0, dripActive = false;
+let drips = [];
+
+// 拖动控制
+let dragging = false;
+let dragStart = 0;
+
+function drawScene() {
+  ctx.clearRect(0, 0, W, H);
+
+  // === 桌面背景 ===
+  ctx.fillStyle = '#2a2a4a';
+  ctx.fillRect(0, H * 0.72, W, H * 0.28);
+
+  // 桌面纹理线
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 10; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.72 + i * 12);
+    ctx.lineTo(W, H * 0.72 + i * 12);
+    ctx.stroke();
+  }
+
+  // === 烧杯 ===
+  drawBeaker(beakerX, beakerY);
+
+  // === 液滴滴落 ===
+  if (dripActive) {
+    ctx.fillStyle = '#f44336';
+    ctx.globalAlpha = 1 - dripY / (beakerY - 60);
+    ctx.beginPath();
+    ctx.ellipse(dripX, dripY, 5, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // 飞溅小滴
+  for (let d of drips) {
+    ctx.fillStyle = 'rgba(244,67,54,0.6)';
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // === 量杯 ===
+  drawCup(cupX, cupY, cupTilt);
+
+  // === 说明文字 ===
+  if (state === 'pouring' && pourProgress > 0.1) {
+    ctx.fillStyle = '#4fc3f7';
+    ctx.font = '14px Microsoft YaHei';
+    ctx.fillText('▶ 液体正在流入烧杯', beakerX - 60, beakerY - 20);
+  }
+
+  // 液位百分比
+  if (state !== 'idle') {
+    ctx.fillStyle = '#aaa';
+    ctx.font = '13px Microsoft YaHei';
+    ctx.fillText(`烧杯液位：${Math.round(liquidLevel * 100)}%`, beakerX - 40, H - 20);
+  }
+}
+
+function drawBeaker(cx, cy) {
+  const bw = 130, bh = 180;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // 杯身
+  ctx.strokeStyle = 'rgba(200,230,255,0.7)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  // 烧杯形状：上宽下窄
+  ctx.moveTo(-bw / 2, 0);
+  ctx.lineTo(-bw / 2 + 15, bh);
+  ctx.quadraticCurveTo(0, bh + 10, bw / 2 - 15, bh);
+  ctx.lineTo(bw / 2, 0);
+  ctx.stroke();
+
+  // 杯底
+  ctx.beginPath();
+  ctx.moveTo(-bw / 2 + 15, bh);
+  ctx.quadraticCurveTo(0, bh + 10, bw / 2 - 15, bh);
+  ctx.stroke();
+
+  // 液面
+  const liquidH = bh * liquidLevel;
+  const liquidW = bw - 30 - (liquidH / bh) * 30;
+  ctx.fillStyle = 'rgba(244,67,54,0.35)';
+  ctx.beginPath();
+  const topY = bh - liquidH;
+  ctx.moveTo(-liquidW / 2, topY);
+  ctx.quadraticCurveTo(0, topY - 3, liquidW / 2, topY);
+  ctx.lineTo(bw / 2 - 15, bh - 3);
+  ctx.quadraticCurveTo(0, bh + 7, -bw / 2 + 15, bh - 3);
+  ctx.closePath();
+  ctx.fill();
+
+  // 液面光泽
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  ctx.beginPath();
+  ctx.ellipse(-liquidW / 4, topY + liquidH * 0.3, liquidW * 0.15, liquidH * 0.3, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 刻度
+  ctx.strokeStyle = 'rgba(200,230,255,0.5)';
+  ctx.lineWidth = 1;
+  ctx.font = '10px Microsoft YaHei';
+  ctx.fillStyle = 'rgba(200,230,255,0.7)';
+  for (let i = 1; i <= 4; i++) {
+    const yy = bh - (i / 4) * bh;
+    const ww = bw - 30 - (i / 4) * 30;
+    ctx.beginPath();
+    ctx.moveTo(-ww / 2, yy);
+    ctx.lineTo(-ww / 2 + 10, yy);
+    ctx.stroke();
+    ctx.fillText(`${i * 25}%`, -ww / 2 + 12, yy + 4);
+  }
+
+  // 杯口边缘
+  ctx.strokeStyle = 'rgba(200,230,255,0.5)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-bw / 2, 0);
+  ctx.lineTo(bw / 2, 0);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawCup(cx, cy, tilt) {
+  const cw = 70, ch = 140;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(tilt); // tilt: 负值向左倾（倒液）
+
+  // 杯身
+  ctx.strokeStyle = 'rgba(200,240,255,0.8)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-cw / 2, 0);
+  ctx.lineTo(-cw / 2 + 5, ch);
+  ctx.quadraticCurveTo(0, ch + 5, cw / 2 - 5, ch);
+  ctx.lineTo(cw / 2, 0);
+  ctx.stroke();
+
+  // 液面
+  const lh = ch * 0.75; // 75% 满
+  const lw = cw - 10 - 5;
+  const topY = ch - lh;
+  ctx.fillStyle = 'rgba(244,67,54,0.5)';
+  ctx.beginPath();
+  ctx.moveTo(-lw / 2, topY);
+  ctx.lineTo(-cw / 2 + 5, ch - 3);
+  ctx.quadraticCurveTo(0, ch + 2, cw / 2 - 5, ch - 3);
+  ctx.lineTo(lw / 2, topY);
+  ctx.closePath();
+  ctx.fill();
+
+  // 液面波纹
+  if (state === 'pouring' && tilt < -0.2) {
+    ctx.strokeStyle = 'rgba(255,200,200,0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-lw / 2, topY + 3);
+    ctx.quadraticCurveTo(0, topY + 6, lw / 2, topY + 3);
+    ctx.stroke();
+  }
+
+  // 刻度
+  ctx.strokeStyle = 'rgba(200,240,255,0.5)';
+  ctx.lineWidth = 1;
+  ctx.font = '9px Microsoft YaHei';
+  ctx.fillStyle = 'rgba(200,240,255,0.7)';
+  for (let i = 1; i <= 3; i++) {
+    const yy = ch - (i / 4) * ch;
+    ctx.beginPath();
+    ctx.moveTo(-cw / 2 + 5, yy);
+    ctx.lineTo(-cw / 2 + 14, yy);
+    ctx.stroke();
+    ctx.fillText(`${i * 25}`, -cw / 2 + 15, yy + 3);
+  }
+
+  // 把手
+  ctx.strokeStyle = 'rgba(200,240,255,0.6)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(cw / 2 + 10, ch * 0.5, 15, -Math.PI * 0.5, Math.PI * 0.5);
+  ctx.stroke();
+
+  // 杯口
+  ctx.strokeStyle = 'rgba(200,240,255,0.5)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-cw / 2, 0);
+  ctx.lineTo(cw / 2, 0);
+  ctx.stroke();
+
+  // 倒液口（当倾斜时）
+  if (tilt < -0.3) {
+    ctx.fillStyle = 'rgba(244,67,54,0.6)';
+    ctx.beginPath();
+    ctx.ellipse(cw / 2 - 3, 0, 6, 4, tilt, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  // 液流（当倾斜时）
+  if (state === 'pouring' && tilt < -0.3 && pourProgress < 1) {
+    drawPourStream(cx, cy, tilt);
+  }
+}
+
+function drawPourStream(cupX, cupY, tilt) {
+  // 液流起点：从杯口沿倾斜方向
+  const angle = tilt; // 负值，向右下方流
+  const streamLen = 80;
+  const streamEndX = cupX + Math.sin(-tilt) * (140 + streamLen);
+  const streamEndY = cupY + 60 + Math.cos(-tilt) * streamLen * 0.3;
+
+  ctx.save();
+  // 液流宽度渐变
+  const grad = ctx.createLinearGradient(cupX, cupY + 60, streamEndX, streamEndY);
+  grad.addColorStop(0, 'rgba(244,67,54,0.9)');
+  grad.addColorStop(0.6, 'rgba(244,67,54,0.6)');
+  grad.addColorStop(1, 'rgba(244,67,54,0.2)');
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cupX + Math.sin(-tilt) * 70, cupY + 60);
+  ctx.quadraticCurveTo(
+    cupX + Math.sin(-tilt) * 100, cupY + 100,
+    streamEndX, streamEndY
+  );
+  ctx.stroke();
+  ctx.restore();
+}
+
+function animate() {
+  if (state === 'pouring') {
+    // 倾斜动画
+    if (cupTilt > -0.7) {
+      cupTilt -= 0.015;
+    } else {
+      // 保持倾斜，开始倒液
+      pourProgress += 0.004;
+      if (pourProgress >= 1) {
+        pourProgress = 1;
+        // 倾斜回正
+        state = 'done';
+      }
+      // 液位上升
+      if (liquidLevel < 0.78) {
+        liquidLevel += 0.008;
+      }
+      // 液滴
+      dripActive = true;
+      dripY += 6;
+      dripX += 0.5;
+      if (dripY > beakerY + 180 * liquidLevel - 20) {
+        dripActive = false;
+        dripY = cupX + Math.sin(-cupTilt) * 120;
+        dripX = cupY + 55;
+        drips.push({ x: dripX, y: dripY, r: 3, vx: (Math.random() - 0.5) * 2, vy: Math.random() * 3 });
+      }
+    }
+
+    // 更新飞溅滴
+    for (let d of drips) {
+      d.y += d.vy;
+      d.x += d.vx;
+      d.r *= 0.97;
+    }
+    drips = drips.filter(d => d.r > 0.5 && d.y < beakerY + 200);
+  }
+
+  if (state === 'done') {
+    if (cupTilt < 0) cupTilt += 0.01;
+    if (cupTilt > 0) cupTilt = 0;
+  }
+
+  drawScene();
+  requestAnimationFrame(animate);
+}
+
+// 交互
+canvas.addEventListener('mousedown', e => {
+  dragging = true;
+  dragStart = e.offsetX;
+});
+canvas.addEventListener('mousemove', e => {
+  if (!dragging || state !== 'pouring') return;
+  const dx = e.offsetX - dragStart;
+  const tilt = Math.max(-0.7, Math.min(0, dx * -0.003));
+  cupTilt = tilt;
+  dragStart = e.offsetX;
+});
+canvas.addEventListener('mouseup', () => { dragging = false; });
+canvas.addEventListener('mouseleave', () => { dragging = false; });
+
+document.getElementById('btnStart').addEventListener('click', () => {
+  state = 'pouring';
+  pourProgress = 0;
+  document.getElementById('hint').textContent = '拖动鼠标控制倾斜角度，松手停止倒液';
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  state = 'idle';
+  cupTilt = 0;
+  pourProgress = 0;
+  liquidLevel = 0.15;
+  dripActive = false;
+  dripX = 0; dripY = 0;
+  drips = [];
+  document.getElementById('hint').textContent = '提示：点击"开始实验"，然后拖动量杯倾斜倒液';
+});
+
+// 初始化：画空烧杯
+state = 'idle';
+drawScene();
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>化学实验 - 化学反应速率</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #1a1a2e;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100vh;
+  font-family: "Microsoft YaHei", sans-serif; overflow: hidden;
+}
+.title { color: #fff; font-size: 22px; margin-bottom: 8px; }
+.sub { color: #aaa; font-size: 13px; margin-bottom: 24px; }
+canvas { background: transparent; border-radius: 12px; display: block; }
+.ctrl-bar { display: flex; gap: 12px; margin-top: 16px; }
+.btn { padding: 8px 24px; border: none; border-radius: 20px; font-size: 14px; cursor: pointer; font-family: inherit; }
+.btn-blue { background: #4285f4; color: #fff; }
+.btn-blue:hover { background: #3367d6; }
+.btn-gray { background: #444; color: #ccc; }
+.btn-gray:hover { background: #555; }
+.slider-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: #ccc; font-size: 13px; }
+input[type=range] { width: 180px; }
+.hint { color: #888; font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="title">⚗️ 化学实验：酸碱中和反应（pH 指示剂）</div>
+<div class="sub">拖动滑块控制滴入的 NaOH 体积，观察颜色变化</div>
+<canvas id="lab" width="800" height="400"></canvas>
+<div class="slider-row">
+  <label>NaOH 滴数：</label>
+  <input type="range" id="sldDrops" min="0" max="30" value="0">
+  <span id="dropCount" style="color:#4285f4">0 滴</span>
+</div>
+<div class="ctrl-bar">
+  <button class="btn btn-blue" id="btnReset">↺ 重置</button>
+  <button class="btn btn-gray" id="btnInfo">ℹ️ 反应说明</button>
+</div>
+<div class="hint" id="hint">提示：酚酞指示剂在酸性溶液中无色，碱性溶液中变为粉红色</div>
+
+<script>
+const canvas = document.getElementById('lab');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+// 锥形瓶参数
+const flaskX = 380, flaskY = 180;
+const flaskW = 160, flaskH = 200;
+
+let drops = 0;
+let bubbles = [];
+
+function drawScene() {
+  ctx.clearRect(0, 0, W, H);
+
+  // 桌面
+  ctx.fillStyle = '#2a2a4a';
+  ctx.fillRect(0, H - 80, W, 80);
+
+  // 背景光晕
+  const grd = ctx.createRadialGradient(flaskX, flaskY, 20, flaskX, flaskY, 200);
+  grd.addColorStop(0, 'rgba(100,60,200,0.1)');
+  grd.addColorStop(1, 'transparent');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  // 滴定管
+  drawBurette();
+
+  // 锥形瓶
+  drawFlask();
+
+  // 气泡
+  for (let b of bubbles) {
+    ctx.fillStyle = `rgba(200,230,255,${b.alpha})`;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 说明
+  drawExplanation();
+}
+
+function drawBurette() {
+  const bx = flaskX - flaskW / 2 - 10, by = 40, bh = 150;
+  // 管身
+  ctx.strokeStyle = 'rgba(200,240,255,0.7)';
+  ctx.lineWidth = 2;
+  ctx.fillStyle = 'rgba(20,60,100,0.6)';
+  ctx.fillRect(bx, by, 28, bh);
+  ctx.strokeRect(bx, by, 28, bh);
+
+  // NaOH 液面
+  const fillRatio = 1 - drops / 30;
+  ctx.fillStyle = `rgba(255,100,100,${0.5 + fillRatio * 0.5})`;
+  ctx.fillRect(bx + 1, by + 1 + bh * (1 - fillRatio), 26, bh * fillRatio);
+
+  // 滴嘴
+  ctx.strokeStyle = 'rgba(200,240,255,0.7)';
+  ctx.fillStyle = 'rgba(20,60,100,0.6)';
+  ctx.beginPath();
+  ctx.moveTo(bx + 9, by + bh);
+  ctx.lineTo(bx + 9, by + bh + 30);
+  ctx.lineTo(bx + 20, by + bh + 30);
+  ctx.lineTo(bx + 20, by + bh);
+  ctx.stroke();
+  ctx.fillRect(bx + 9, by + bh, 11, 30);
+
+  // 滴液
+  if (drops > 0) {
+    ctx.fillStyle = 'rgba(255,80,80,0.9)';
+    ctx.beginPath();
+    ctx.arc(bx + 14, by + bh + 32, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = 'rgba(200,240,255,0.7)';
+  ctx.font = '12px Microsoft YaHei';
+  ctx.fillText('NaOH', bx + 2, by - 6);
+}
+
+function drawFlask() {
+  const fx = flaskX, fy = flaskY;
+  const fw = flaskW, fh = flaskH;
+
+  // 液面高度
+  const liquidRatio = Math.min(0.75, 0.2 + drops / 30 * 0.55);
+
+  // 液面 pH 颜色
+  let liquidColor, textColor;
+  if (drops < 15) {
+    // 酸性，无色（酚酞无色）
+    liquidColor = 'rgba(220,220,220,0.6)';
+    textColor = '#666';
+  } else if (drops < 22) {
+    // 接近中性，开始变粉
+    const t = (drops - 15) / 7;
+    liquidColor = `rgba(${220 - t * 100},${220 - t * 100},${220 - t * 50},${0.6 + t * 0.3})`;
+    textColor = '#888';
+  } else {
+    // 碱性，粉红
+    const t = Math.min(1, (drops - 22) / 5);
+    liquidColor = `rgba(255,${150 - t * 100},${200 - t * 150},${0.7 + t * 0.2})`;
+    textColor = '#ff4081';
+  }
+
+  // 瓶身
+  ctx.strokeStyle = 'rgba(200,240,255,0.7)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(fx - fw / 2, fy);
+  ctx.lineTo(fx - fw / 2 + 20, fy + fh);
+  ctx.quadraticCurveTo(fx, fy + fh + 20, fx + fw / 2 - 20, fy + fh);
+  ctx.lineTo(fx + fw / 2, fy);
+  ctx.stroke();
+
+  // 液面
+  const lh = fh * liquidRatio;
+  const topW = fw - (lh / fh) * 40;
+  ctx.fillStyle = liquidColor;
+  ctx.beginPath();
+  const topY = fy + fh - lh;
+  ctx.moveTo(fx - topW / 2, topY);
+  ctx.quadraticCurveTo(fx, topY - 5, fx + topW / 2, topY);
+  ctx.lineTo(fx + fw / 2 - 20, fy + fh - 3);
+  ctx.quadraticCurveTo(fx, fy + fh + 17, fx - fw / 2 + 20, fy + fh - 3);
+  ctx.closePath();
+  ctx.fill();
+
+  // 液面光泽
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  ctx.beginPath();
+  ctx.ellipse(fx - topW / 4, topY + lh * 0.3, topW * 0.1, lh * 0.2, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 瓶口
+  ctx.strokeStyle = 'rgba(200,240,255,0.5)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(fx - fw / 2, fy);
+  ctx.lineTo(fx + fw / 2, fy);
+  ctx.stroke();
+
+  // HCl 标注
+  ctx.fillStyle = 'rgba(200,240,255,0.6)';
+  ctx.font = '12px Microsoft YaHei';
+  ctx.fillText('HCl 溶液 + 酚酞', fx - 70, fy - 16);
+
+  // pH 显示
+  const ph = drops < 15 ? (7 - drops * 0.3).toFixed(1) : (7 + (drops - 14) * 0.4).toFixed(1);
+  ctx.fillStyle = textColor;
+  ctx.font = 'bold 22px Microsoft YaHei';
+  ctx.fillText(`pH ≈ ${ph}`, fx - 30, fy + fh + 40);
+}
+
+function drawExplanation() {
+  ctx.fillStyle = '#aaa';
+  ctx.font = '13px Microsoft YaHei';
+  let text = '';
+  if (drops < 5) text = 'HCl + NaOH → NaCl + H₂O（酸碱中和反应）';
+  else if (drops < 14) text = '持续滴加 NaOH，部分盐酸被中和...';
+  else if (drops < 18) text = '快到滴定终点！酚酞开始变色...';
+  else if (drops < 24) text = '✓ 滴定终点到达！溶液变为粉红色';
+  else text = '溶液保持粉红色，已过量';
+  ctx.fillText(text, 80, H - 30);
+}
+
+let lastBubble = 0;
+function loop() {
+  drawScene();
+  // 生成气泡
+  if (drops > 5 && drops < 25) {
+    const now = Date.now();
+    if (now - lastBubble > 300) {
+      lastBubble = now;
+      bubbles.push({
+        x: flaskX + (Math.random() - 0.5) * 60,
+        y: flaskY + flaskH - 10,
+        r: 2 + Math.random() * 4,
+        vy: -1 - Math.random() * 2,
+        alpha: 0.6
+      });
+    }
+  }
+  for (let b of bubbles) {
+    b.y += b.vy;
+    b.alpha *= 0.97;
+  }
+  bubbles = bubbles.filter(b => b.alpha > 0.05);
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('sldDrops').addEventListener('input', e => {
+  drops = parseInt(e.target.value);
+  document.getElementById('dropCount').textContent = `${drops} 滴`;
+});
+document.getElementById('btnReset').addEventListener('click', () => {
+  drops = 0; bubbles = [];
+  document.getElementById('sldDrops').value = 0;
+  document.getElementById('dropCount').textContent = '0 滴';
+});
+document.getElementById('btnInfo').addEventListener('click', () => {
+  alert('酸碱中和滴定实验\n\n' +
+    '原理：HCl + NaOH → NaCl + H₂O\n' +
+    '指示剂：酚酞（酸性无色，碱性粉红）\n' +
+    '终点：溶液刚好变为粉红且30秒不褪色\n' +
+    '注意：接近终点时要一滴一滴加入');
+});
+
+loop();
+</script>
+</body>
+</html>

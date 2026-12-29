@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>语文 - 古诗词</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 100vh;
+  font-family: "Microsoft YaHei", "KaiTi", serif; overflow: auto;
+}
+.header { text-align: center; margin-bottom: 32px; }
+.title { color: #fff; font-size: 28px; letter-spacing: 4px; margin-bottom: 8px; }
+.subtitle { color: rgba(255,255,255,0.6); font-size: 14px; }
+.card-wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; max-width: 900px; padding: 20px; }
+.card {
+  width: 250px; background: rgba(255,255,255,0.08); border-radius: 16px;
+  padding: 24px; cursor: pointer; transition: all 0.3s;
+  border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+}
+.card:hover { background: rgba(66,133,244,0.2); border-color: rgba(66,133,244,0.5); transform: translateY(-4px); }
+.card-icon { font-size: 40px; margin-bottom: 12px; }
+.card-title { color: #fff; font-size: 18px; margin-bottom: 6px; }
+.card-author { color: rgba(255,255,255,0.5); font-size: 13px; margin-bottom: 12px; }
+.card-para { color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.8; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center; }
+.modal.show { display: flex; }
+.modal-content {
+  background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 20px;
+  padding: 40px; max-width: 700px; width: 90%; position: relative;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; }
+.modal-title { color: #fff; font-size: 26px; text-align: center; margin-bottom: 8px; letter-spacing: 4px; }
+.modal-author { color: rgba(255,255,255,0.5); text-align: center; font-size: 14px; margin-bottom: 24px; }
+.modal-text { color: rgba(255,255,255,0.9); font-size: 18px; line-height: 2.2; text-align: center; }
+.modal-note { color: rgba(255,255,255,0.5); font-size: 13px; text-align: center; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="title">📜 语文：经典古诗词</div>
+  <div class="subtitle">点击卡片，品读诗词意境</div>
+</div>
+<div class="card-wrap">
+  <div class="card" onclick="showModal(0)">
+    <div class="card-icon">🌙</div>
+    <div class="card-title">静夜思</div>
+    <div class="card-author">唐 · 李白</div>
+    <div class="card-para">床前明月光，疑是地上霜。<br>举头望明月，低头思故乡。</div>
+  </div>
+  <div class="card" onclick="showModal(1)">
+    <div class="card-icon">🌸</div>
+    <div class="card-title">春晓</div>
+    <div class="card-author">唐 · 孟浩然</div>
+    <div class="card-para">春眠不觉晓，处处闻啼鸟。<br>夜来风雨声，花落知多少。</div>
+  </div>
+  <div class="card" onclick="showModal(2)">
+    <div class="card-icon">🏔️</div>
+    <div class="card-title">望庐山瀑布</div>
+    <div class="card-author">唐 · 李白</div>
+    <div class="card-para">日照香炉生紫烟，遥看瀑布挂前川。<br>飞流直下三千尺，疑是银河落九天。</div>
+  </div>
+  <div class="card" onclick="showModal(3)">
+    <div class="card-icon">🍃</div>
+    <div class="card-title">咏柳</div>
+    <div class="card-author">唐 · 贺知章</div>
+    <div class="card-para">碧玉妆成一树高，万条垂下绿丝绦。<br>不知细叶谁裁出，二月春风似剪刀。</div>
+  </div>
+  <div class="card" onclick="showModal(4)">
+    <div class="card-icon">🌅</div>
+    <div class="card-title">登鹳雀楼</div>
+    <div class="card-author">唐 · 王之涣</div>
+    <div class="card-para">白日依山尽，黄河入海流。<br>欲穷千里目，更上一层楼。</div>
+  </div>
+  <div class="card" onclick="showModal(5)">
+    <div class="card-icon">🌺</div>
+    <div class="card-title">游子吟</div>
+    <div class="card-author">唐 · 孟郊</div>
+    <div class="card-para">慈母手中线，游子身上衣。<br>临行密密缝，意恐迟迟归。</div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-author" id="modalAuthor"></div>
+    <div class="modal-text" id="modalText"></div>
+    <div class="modal-note" id="modalNote"></div>
+  </div>
+</div>
+
+<script>
+const poems = [
+  {
+    title: '静夜思',
+    author: '唐 · 李白',
+    text: '床前明月光，疑是地上霜。<br>举头望明月，低头思故乡。',
+    note: '意境：月光如霜，清冷寂静，诗人独处异乡，望月思亲'
+  },
+  {
+    title: '春晓',
+    author: '唐 · 孟浩然',
+    text: '春眠不觉晓，处处闻啼鸟。<br>夜来风雨声，花落知多少。',
+    note: '意境：春日清晨，鸟鸣声声，昨夜风雨，落花无数'
+  },
+  {
+    title: '望庐山瀑布',
+    author: '唐 · 李白',
+    text: '日照香炉生紫烟，遥看瀑布挂前川。<br>飞流直下三千尺，疑是银河落九天。',
+    note: '意境：庐山香炉峰，云雾缭绕，瀑布飞泻，想象瑰丽'
+  },
+  {
+    title: '咏柳',
+    author: '唐 · 贺知章',
+    text: '碧玉妆成一树高，万条垂下绿丝绦。<br>不知细叶谁裁出，二月春风似剪刀。',
+    note: '意境：春柳如碧玉，春风如剪刀，大自然的鬼斧神工'
+  },
+  {
+    title: '登鹳雀楼',
+    author: '唐 · 王之涣',
+    text: '白日依山尽，黄河入海流。<br>欲穷千里目，更上一层楼。',
+    note: '哲理：登高望远，寓意追求更高境界，励志向学'
+  },
+  {
+    title: '游子吟',
+    author: '唐 · 孟郊',
+    text: '慈母手中线，游子身上衣。<br>临行密密缝，意恐迟迟归。<br>谁言寸草心，报得三春晖。',
+    note: '情感：母爱如春晖，子女如小草，难以报答万一'
+  }
+];
+
+function showModal(idx) {
+  const p = poems[idx];
+  document.getElementById('modalTitle').textContent = p.title;
+  document.getElementById('modalAuthor').textContent = p.author;
+  document.getElementById('modalText').innerHTML = p.text;
+  document.getElementById('modalNote').textContent = '💡 ' + p.note;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+</script>
+</body>
+</html>

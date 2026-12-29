@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>数学 - 导数与极值</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#1a1a2e; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; height:100vh; font-family:"Microsoft YaHei",sans-serif;
+  overflow:hidden; user-select:none; color:#fff; }
+h1 { font-size:20px; margin-bottom:4px; }
+p  { color:#aaa; font-size:12px; margin-bottom:10px; }
+canvas { border-radius:8px; cursor:crosshair; }
+.controls { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; justify-content:center; }
+button {
+  padding:6px 14px; border-radius:6px; border:none; cursor:pointer;
+  font-size:13px; font-family:inherit; background:#37474f; color:#fff; transition:.2s;
+}
+button.active { background:#1565c0; }
+button:hover { opacity:.85; }
+.info { font-size:13px; color:#ffc107; margin-top:8px; min-height:20px; }
+</style>
+</head>
+<body>
+<h1>➗ 导数与极值动画</h1>
+<p>移动鼠标查看切线斜率，红点为极值点；切换函数类型</p>
+<canvas id="cv" width="520" height="300"></canvas>
+<div class="controls">
+  <button id="f1" class="active">f(x)=x³-3x</button>
+  <button id="f2">f(x)=x⁴-4x²</button>
+  <button id="f3">f(x)=sin(x)</button>
+  <button id="f4">f(x)=eˣ-2x</button>
+</div>
+<div class="info" id="info">移动鼠标到曲线上，查看切线斜率 f'(x)</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+
+const funcs = {
+  f1: { fn: x => x*x*x - 3*x,       df: x => 3*x*x - 3,        range:[-2.5,2.5], label:"f(x)=x³-3x" },
+  f2: { fn: x => x*x*x*x - 4*x*x,   df: x => 4*x*x*x - 8*x,    range:[-2.5,2.5], label:"f(x)=x⁴-4x²" },
+  f3: { fn: x => Math.sin(x),        df: x => Math.cos(x),       range:[-Math.PI*1.2, Math.PI*1.2], label:"f(x)=sin(x)" },
+  f4: { fn: x => Math.exp(x)-2*x,    df: x => Math.exp(x)-2,     range:[-0.5,2.5], label:"f(x)=eˣ-2x" },
+};
+let curFunc = funcs.f1;
+let mouseX = null;
+
+// 坐标变换
+const padL=50, padR=20, padT=20, padB=30;
+function toCanvas(x, yVal) {
+  const [xMin,xMax] = curFunc.range;
+  const cx = padL + (x-xMin)/(xMax-xMin)*(W-padL-padR);
+  // 自动 y 范围
+  const vals = [];
+  for(let i=0;i<=100;i++) vals.push(curFunc.fn(xMin+(xMax-xMin)*i/100));
+  const yMin=Math.min(...vals)-0.5, yMax=Math.max(...vals)+0.5;
+  const cy = padT + (yMax-yVal)/(yMax-yMin)*(H-padT-padB);
+  return {cx, cy, yMin, yMax};
+}
+function fromCanvas(cx) {
+  const [xMin,xMax] = curFunc.range;
+  return xMin + (cx-padL)/(W-padL-padR)*(xMax-xMin);
+}
+
+function drawGrid() {
+  const [xMin,xMax] = curFunc.range;
+  ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.lineWidth=1;
+  for(let x=Math.ceil(xMin);x<=Math.floor(xMax);x++) {
+    const {cx} = toCanvas(x,0);
+    ctx.beginPath(); ctx.moveTo(cx,padT); ctx.lineTo(cx,H-padB); ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); const y0=toCanvas(0,0).cy; ctx.moveTo(padL,y0); ctx.lineTo(W-padR,y0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,H-padB); ctx.stroke();
+  // 轴标签
+  ctx.fillStyle='#aaa'; ctx.font='11px sans-serif';
+  for(let x=Math.ceil(xMin);x<=Math.floor(xMax);x+=1) {
+    if(x===0) continue;
+    const {cx}=toCanvas(x,0);
+    ctx.fillText(x, cx-4, y0+14);
+  }
+}
+
+function drawCurve() {
+  const [xMin,xMax] = curFunc.range;
+  ctx.strokeStyle='#4285f4'; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  let first=true;
+  for(let i=0;i<=400;i++) {
+    const x = xMin + (xMax-xMin)*i/400;
+    const y = curFunc.fn(x);
+    const {cx,cy} = toCanvas(x,y);
+    if(first){ctx.moveTo(cx,cy);first=false;} else ctx.lineTo(cx,cy);
+  }
+  ctx.stroke();
+}
+
+function findExtrema() {
+  const [xMin,xMax] = curFunc.range;
+  const pts = [];
+  let prevDf = null;
+  for(let i=0;i<=500;i++) {
+    const x = xMin+(xMax-xMin)*i/500;
+    const df = curFunc.df(x);
+    if(prevDf!==null && prevDf*df < 0) {
+      // 极值点
+      const xm = x - (xMax-xMin)/1000;
+      pts.push({x:xm, y:curFunc.fn(xm), isMax: prevDf>0});
+    }
+    prevDf = df;
+  }
+  return pts;
+}
+function drawExtrema() {
+  const pts = findExtrema();
+  pts.forEach(p => {
+    const {cx,cy} = toCanvas(p.x, p.y);
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI*2);
+    ctx.fillStyle = p.isMax ? '#ea4335' : '#34a853';
+    ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='11px Microsoft YaHei';
+    ctx.fillText(p.isMax ? '极大' : '极小', cx-12, cy-10);
+  });
+}
+
+function drawTangent(mx) {
+  if(mx===null) return;
+  const x = fromCanvas(mx);
+  const [xMin,xMax] = curFunc.range;
+  if(x<xMin||x>xMax) return;
+  const y = curFunc.fn(x), k = curFunc.df(x);
+  const {cx,cy} = toCanvas(x,y);
+  // 切线
+  ctx.strokeStyle='#ffc107'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+  const dx = 0.8;
+  const {cx:cx1,cy:cy1}=toCanvas(x-dx, y-k*dx);
+  const {cx:cx2,cy:cy2}=toCanvas(x+dx, y+k*dx);
+  ctx.beginPath(); ctx.moveTo(cx1,cy1); ctx.lineTo(cx2,cy2); ctx.stroke();
+  ctx.setLineDash([]);
+  // 切点
+  ctx.beginPath(); ctx.arc(cx,cy,5,0,Math.PI*2);
+  ctx.fillStyle='#ffc107'; ctx.fill();
+  // 信息
+  document.getElementById('info').textContent =
+    `x = ${x.toFixed(2)}，f(x) = ${y.toFixed(2)}，f'(x) = ${k.toFixed(2)}（切线斜率）`;
+}
+
+function render() {
+  ctx.clearRect(0,0,W,H);
+  drawGrid(); drawCurve(); drawExtrema(); drawTangent(mouseX);
+}
+render();
+
+cv.addEventListener('mousemove', e => {
+  const rect = cv.getBoundingClientRect();
+  mouseX = e.clientX - rect.left;
+  render();
+});
+cv.addEventListener('mouseleave', () => { mouseX=null; render(); });
+
+['f1','f2','f3','f4'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function() {
+    curFunc = funcs[id]; mouseX=null; render();
+    document.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

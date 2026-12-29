@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>pH值测定 - 石蕊酚酞指示剂</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#1a1a2e; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; min-height:100vh; font-family:"Microsoft YaHei",sans-serif;
+  overflow:hidden; user-select:none; color:#fff; padding:20px; }
+h1 { font-size:20px; margin-bottom:4px; }
+p  { color:#aaa; font-size:12px; margin-bottom:16px; }
+.ph-bar-wrap { width:560px; }
+.ph-labels { display:flex; justify-content:space-between; font-size:11px; color:#ccc; margin-bottom:3px; }
+.ph-bar {
+  width:100%; height:32px; border-radius:16px;
+  background:linear-gradient(to right,
+    #d32f2f 0%, #e64a19 8.3%, #f57c00 16.6%, #f9a825 25%,
+    #ffd600 33.3%, #aed581 41.6%, #66bb6a 50%,
+    #26c6da 58.3%, #1e88e5 66.6%, #1565c0 75%,
+    #4527a0 83.3%, #6a1b9a 91.6%, #4a148c 100%);
+  position:relative; cursor:pointer;
+}
+.ph-indicator {
+  position:absolute; top:-8px; width:4px; height:48px;
+  background:white; border-radius:2px; box-shadow:0 0 6px rgba(255,255,255,0.8);
+  transition:left .3s;
+}
+.ph-value { text-align:center; font-size:28px; font-weight:bold; margin:14px 0 6px; }
+.solution-row { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; margin:10px 0; }
+.sol-btn {
+  padding:7px 14px; border-radius:8px; border:none; cursor:pointer;
+  font-size:13px; font-family:inherit; transition:all .2s;
+  background:#37474f; color:#fff;
+}
+.sol-btn:hover { opacity:.8; }
+.indicators { display:flex; gap:28px; margin-top:12px; justify-content:center; }
+.ind-box { text-align:center; }
+.ind-circle { width:52px; height:52px; border-radius:50%; margin:0 auto 6px;
+  transition:background .5s; border:2px solid rgba(255,255,255,0.2); }
+.ind-name { font-size:12px; color:#aaa; }
+.ind-color-label { font-size:12px; margin-top:2px; }
+.desc { max-width:520px; font-size:13px; color:#ccc; text-align:center; margin-top:12px; line-height:1.7; }
+.slider-wrap { margin-top:12px; }
+input[type=range] { width:300px; accent-color:#4285f4; }
+</style>
+</head>
+<body>
+<h1>💧 pH 值测定与指示剂变色</h1>
+<p>拖动滑块或点击常见溶液，观察石蕊/酚酞颜色变化</p>
+
+<div class="ph-bar-wrap">
+  <div class="ph-labels">
+    <span>1<br>强酸</span><span>3</span><span>5</span><span>7<br>中性</span>
+    <span>9</span><span>11</span><span>14<br>强碱</span>
+  </div>
+  <div class="ph-bar" id="phBar">
+    <div class="ph-indicator" id="phInd" style="left:46%"></div>
+  </div>
+</div>
+
+<div class="ph-value" id="phVal">pH = 7.0</div>
+
+<div class="slider-wrap">
+  <input type="range" id="phSlider" min="1" max="14" step="0.1" value="7">
+</div>
+
+<div class="solution-row">
+  <button class="sol-btn" onclick="setPH(1.5)" style="background:#b71c1c">盐酸(HCl)</button>
+  <button class="sol-btn" onclick="setPH(3.5)" style="background:#e64a19">醋酸</button>
+  <button class="sol-btn" onclick="setPH(5.6)" style="background:#f9a825">雨水(CO₂)</button>
+  <button class="sol-btn" onclick="setPH(7.0)" style="background:#388e3c">纯水</button>
+  <button class="sol-btn" onclick="setPH(8.3)" style="background:#1976d2">Na₂CO₃溶液</button>
+  <button class="sol-btn" onclick="setPH(11.0)" style="background:#4527a0">NaOH溶液</button>
+  <button class="sol-btn" onclick="setPH(13.5)" style="background:#4a148c">浓NaOH</button>
+</div>
+
+<div class="indicators">
+  <div class="ind-box">
+    <div class="ind-circle" id="litmusCircle"></div>
+    <div class="ind-name">石蕊</div>
+    <div class="ind-color-label" id="litmusLabel">紫色（中性）</div>
+  </div>
+  <div class="ind-box">
+    <div class="ind-circle" id="phenolCircle"></div>
+    <div class="ind-name">酚酞</div>
+    <div class="ind-color-label" id="phenolLabel">无色</div>
+  </div>
+</div>
+
+<div class="desc" id="desc">pH = 7 为中性，石蕊呈紫色，酚酞无色</div>
+
+<script>
+let ph = 7;
+function setPH(v) {
+  ph = v;
+  document.getElementById('phSlider').value = v;
+  update();
+}
+function update() {
+  const v = parseFloat(document.getElementById('phSlider').value);
+  ph = v;
+  // 指示器位置
+  const pct = (v-1)/13*100;
+  document.getElementById('phInd').style.left = `calc(${pct}% - 2px)`;
+  document.getElementById('phVal').textContent = 'pH = ' + v.toFixed(1);
+  // 石蕊颜色：pH<7红，pH=7紫，pH>7蓝
+  let litmusColor, litmusLabel, phenolColor, phenolLabel, desc;
+  if (v < 7) {
+    const t = (7-v)/6;
+    litmusColor = `rgb(${Math.round(180+t*70)},${Math.round(100-t*80)},${Math.round(150-t*100)})`;
+    litmusLabel = v<4 ? '红色（强酸）' : '偏红（酸性）';
+  } else if (v === 7) {
+    litmusColor = '#7b1fa2'; litmusLabel = '紫色（中性）';
+  } else {
+    const t = (v-7)/7;
+    litmusColor = `rgb(${Math.round(80-t*60)},${Math.round(100-t*20)},${Math.round(200+t*50)})`;
+    litmusLabel = v>11 ? '蓝色（强碱）' : '偏蓝（碱性）';
+  }
+  // 酚酞颜色：pH<8.2无色，pH8.2-12.0粉红~红，pH>12.0无色（褪色）
+  if (v < 8.2) {
+    phenolColor = 'rgba(255,255,255,0.08)'; phenolLabel = '无色（酸/中性）';
+  } else if (v <= 12.0) {
+    const t = (v-8.2)/3.8;
+    const r = Math.round(220+t*35), g = Math.round(50+t*20), b = Math.round(100+t*50);
+    phenolColor = `rgba(${r},${g},${b},0.85)`; phenolLabel = '红色（碱性）';
+  } else {
+    phenolColor = 'rgba(255,255,255,0.08)'; phenolLabel = '无色（强碱褪色）';
+  }
+  document.getElementById('litmusCircle').style.background = litmusColor;
+  document.getElementById('litmusLabel').textContent = litmusLabel;
+  document.getElementById('phenolCircle').style.background = phenolColor;
+  document.getElementById('phenolLabel').textContent = phenolLabel;
+  // 说明
+  if (v < 3) desc = `强酸溶液（pH=${v.toFixed(1)}），H⁺浓度很高，腐蚀性强`;
+  else if (v < 7) desc = `酸性溶液（pH=${v.toFixed(1)}），溶液显酸性，[H⁺]>[OH⁻]`;
+  else if (v === 7) desc = 'pH=7 为中性，[H⁺]=[OH⁻]=10⁻⁷mol/L';
+  else if (v <= 11) desc = `碱性溶液（pH=${v.toFixed(1)}），溶液显碱性，[OH⁻]>[H⁺]`;
+  else desc = `强碱溶液（pH=${v.toFixed(1)}），OH⁻浓度很高，注意安全！`;
+  document.getElementById('desc').textContent = desc;
+}
+document.getElementById('phSlider').addEventListener('input', update);
+update();
+</script>
+</body>
+</html>

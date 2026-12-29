@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语 - 词汇与语法</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: linear-gradient(135deg, #1a1a2e 0%, #0d2137 100%);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 100vh;
+  font-family: "Microsoft YaHei", "Georgia", serif; overflow: auto;
+}
+.header { text-align: center; margin-bottom: 32px; }
+.title { color: #fff; font-size: 26px; letter-spacing: 3px; margin-bottom: 8px; }
+.subtitle { color: rgba(255,255,255,0.5); font-size: 13px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+.tab { padding: 8px 20px; border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; background: transparent; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 14px; font-family: inherit; transition: all 0.2s; }
+.tab.active { background: #4285f4; color: #fff; border-color: #4285f4; }
+.word-cards { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; max-width: 900px; padding: 20px; }
+.word-card {
+  width: 180px; padding: 20px; background: rgba(255,255,255,0.06);
+  border-radius: 12px; cursor: pointer; transition: all 0.25s;
+  border: 1px solid rgba(255,255,255,0.08); text-align: center;
+}
+.word-card:hover { background: rgba(66,133,244,0.2); transform: translateY(-3px); border-color: rgba(66,133,244,0.4); }
+.word-en { color: #fff; font-size: 20px; margin-bottom: 6px; }
+.word-phonetic { color: rgba(255,255,255,0.4); font-size: 13px; margin-bottom: 8px; }
+.word-cn { color: rgba(255,255,255,0.7); font-size: 13px; }
+.word-type { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-top: 8px; }
+.type-n { background: #388e3c; color: #fff; }
+.type-v { background: #d32f2f; color: #fff; }
+.type-adj { background: #1976d2; color: #fff; }
+.type-adv { background: #7b1fa2; color: #fff; }
+.type-prep { background: #e64a19; color: #fff; }
+.type-conj { background: #f57c00; color: #fff; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center; }
+.modal.show { display: flex; }
+.modal-content { background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 20px; padding: 40px; max-width: 600px; width: 90%; position: relative; border: 1px solid rgba(255,255,255,0.1); }
+.modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; }
+.word-big { color: #fff; font-size: 48px; margin-bottom: 8px; }
+.phonetic-big { color: #4285f4; font-size: 20px; margin-bottom: 16px; }
+.cn-big { color: rgba(255,255,255,0.8); font-size: 22px; margin-bottom: 16px; }
+.example { color: rgba(255,255,255,0.6); font-size: 15px; line-height: 2; font-style: italic; border-left: 3px solid #4285f4; padding-left: 16px; margin: 12px 0; }
+.note-text { color: rgba(255,255,255,0.4); font-size: 12px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="title">📖 英语：核心词汇速记</div>
+  <div class="subtitle">点击单词卡片，查看详细解释与例句</div>
+</div>
+<div class="tabs">
+  <button class="tab active" data-type="all">全部</button>
+  <button class="tab" data-type="n">名词</button>
+  <button class="tab" data-type="v">动词</button>
+  <button class="tab" data-type="adj">形容词</button>
+  <button class="tab" data-type="adv">副词</button>
+</div>
+<div class="word-cards" id="cards"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="word-big" id="mWord"></div>
+    <div class="phonetic-big" id="mPhonetic"></div>
+    <div class="cn-big" id="mCn"></div>
+    <div class="example" id="mExample"></div>
+    <div class="note-text" id="mNote"></div>
+  </div>
+</div>
+
+<script>
+const words = [
+  { en: 'paradigm', phonetic: '/ˈpærədaɪm/', cn: '范式；典范', type: 'n', example: 'This discovery changed the scientific paradigm of the 20th century.', note: 'CET-6 / 考研核心词' },
+  { en: 'ubiquitous', phonetic: '/juːˈbɪkwɪtəs/', cn: '无处不在的', type: 'adj', example: 'Smartphones have become ubiquitous in modern society.', note: 'GRE 词汇，表示普遍存在' },
+  { en: 'elicit', phonetic: '/ɪˈlɪsɪt/', cn: '引出；诱出', type: 'v', example: 'The teacher asked questions to elicit students\' opinions.', note: 'GRE 高频动词' },
+  { en: 'pragmatic', phonetic: '/præɡˈmætɪk/', cn: '务实的', type: 'adj', example: 'We need a pragmatic approach to solve this problem.', note: '形容讲求实际的态度' },
+  { en: 'mitigate', phonetic: '/ˈmɪtɪɡeɪt/', cn: '减轻；缓和', type: 'v', example: 'Trees can help mitigate the effects of climate change.', note: '多用于政策/环境语境' },
+  { en: 'substantiate', phonetic: '/səbˈstænʃieɪt/', cn: '证实', type: 'v', example: 'Can you substantiate your claims with evidence?', note: 'GRE 写作高频词' },
+  { en: 'ephemeral', phonetic: '/ɪˈfemərəl/', cn: '短暂的；朝生暮死的', type: 'adj', example: 'Fame can be ephemeral in the age of social media.', note: '文学/写作高级词汇' },
+  { en: 'ameliorate', phonetic: '/əˈmiːliəreɪt/', cn: '改善；改进', type: 'v', example: 'New policies aim to ameliorate living conditions.', note: '正式书面语' },
+  { en: 'benevolent', phonetic: '/bəˈnevələnt/', cn: '仁慈的；善良的', type: 'adj', example: 'The benevolent king was loved by all his people.', note: '形容有善心的人或行为' },
+  { en: 'inherent', phonetic: '/ɪnˈhɪərənt/', cn: '固有的；内在的', type: 'adj', example: 'There are inherent risks in any investment.', note: 'CET-6/考研核心' },
+  { en: 'comprehensive', phonetic: '/ˌkɒmprɪˈhensɪv/', cn: '综合的；全面的', type: 'adj', example: 'We need a comprehensive review of the policy.', note: '常见于报告/论文' },
+  { en: 'sophisticated', phonetic: '/səˈfɪstɪkeɪtɪd/', cn: '精密的；老练的', type: 'adj', example: 'The smartphone uses sophisticated technology.', note: '既可形容技术，也可形容人' },
+  { en: 'endeavor', phonetic: '/ɪnˈdevə(r)/', cn: '努力；尝试', type: 'v/n', example: 'We will continue to endeavor for a better future.', note: '美式拼写 endeavor，英式 endeavour' },
+  { en: 'subsequently', phonetic: '/ˈsʌbsɪkwəntli/', cn: '随后；后来', type: 'adv', example: 'The company subsequently expanded to Europe.', note: '学术写作高频副词' },
+  { en: 'quantify', phonetic: '/ˈkwɒntɪfaɪ/', cn: '量化；用数量表示', type: 'v', example: 'It is difficult to quantify the benefits of this project.', note: '商业/科研常用词' },
+  { en: 'acquire', phonetic: '/əˈkwaɪə(r)/', cn: '获得；收购', type: 'v', example: 'The company acquired a rival firm last month.', note: '既有"获得"也有"收购"之意' },
+  { en: 'sustain', phonetic: '/səˈsteɪn/', cn: '维持；支撑', type: 'v', example: 'We must sustain economic growth while protecting the environment.', note: '多义词：支撑/维持/承受' },
+  { en: 'hypothesis', phonetic: '/haɪˈpɒθəsɪs/', cn: '假设', type: 'n', example: 'The experiment was designed to test the hypothesis.', note: '复数 hypotheses，科学方法核心' }
+];
+
+function renderCards(type) {
+  const cards = document.getElementById('cards');
+  cards.innerHTML = '';
+  const filtered = type === 'all' ? words : words.filter(w => w.type === type);
+  for (const w of filtered) {
+    const typeClass = `type-${w.type[0]}`;
+    const typeLabel = { n: '名词', v: '动词', adj: '形容词', adv: '副词' }[w.type[0]] || w.type;
+    cards.innerHTML += `
+      <div class="word-card" onclick="showModal('${w.en}')">
+        <div class="word-en">${w.en}</div>
+        <div class="word-phonetic">${w.phonetic}</div>
+        <div class="word-cn">${w.cn}</div>
+        <span class="word-type ${typeClass}">${typeLabel}</span>
+      </div>`;
+  }
+}
+
+function showModal(en) {
+  const w = words.find(x => x.en === en);
+  document.getElementById('mWord').textContent = w.en;
+  document.getElementById('mPhonetic').textContent = w.phonetic;
+  document.getElementById('mCn').textContent = w.cn;
+  document.getElementById('mExample').textContent = w.example;
+  document.getElementById('mNote').textContent = '📝 ' + w.note;
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderCards(tab.dataset.type);
+  });
+});
+
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+renderCards('all');
+</script>
+</body>
+</html>

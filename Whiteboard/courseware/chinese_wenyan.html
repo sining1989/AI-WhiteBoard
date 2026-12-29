@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>语文 - 文言文阅读</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#1a0f07; min-height:100vh; font-family:"STSong","SimSun","Microsoft YaHei",serif;
+  color:#f5e6c8; overflow-y:auto; user-select:none; }
+.container { max-width:720px; margin:0 auto; padding:24px 20px; }
+h1 { font-size:22px; text-align:center; color:#ffd700; margin-bottom:4px; letter-spacing:4px; }
+.sub { text-align:center; color:#a08060; font-size:13px; margin-bottom:20px; }
+.article-title { font-size:18px; font-weight:bold; color:#ffc966; text-align:center; margin:16px 0 4px; }
+.article-author { text-align:center; color:#a08060; font-size:13px; margin-bottom:12px; }
+.wenyan-text {
+  line-height:2.2; font-size:16px; letter-spacing:1px; color:#f5e6c8;
+  border-left:3px solid #8b6914; padding-left:14px; margin-bottom:16px;
+}
+.section-title { font-size:15px; color:#ffc966; margin:18px 0 8px; font-weight:bold; border-bottom:1px solid #3a2a10; padding-bottom:4px; }
+.notes { font-size:14px; line-height:2.0; }
+.note-item { margin-bottom:6px; }
+.keyword { color:#ff9800; font-weight:bold; }
+.meaning { color:#c8e6c9; }
+.trans-text { background:#0d1117; border-radius:8px; padding:14px 16px; font-size:14px; line-height:2.0; color:#b0bec5; margin-bottom:12px; }
+.quiz { background:#1a2a3a; border-radius:8px; padding:14px 16px; margin-bottom:12px; }
+.quiz-q { font-size:14px; color:#fff; margin-bottom:8px; }
+.quiz-opts button {
+  display:block; width:100%; text-align:left; padding:7px 12px; margin-bottom:5px;
+  background:#243040; border:1px solid #2a4060; border-radius:5px; color:#ccc;
+  cursor:pointer; font-size:13px; font-family:inherit; transition:.2s;
+}
+.quiz-opts button:hover { background:#1565c0; color:#fff; }
+.quiz-opts button.correct { background:#1b5e20; color:#a5d6a7; border-color:#2e7d32; }
+.quiz-opts button.wrong { background:#b71c1c; color:#ef9a9a; border-color:#c62828; }
+.result-msg { font-size:13px; margin-top:6px; }
+.tabs { display:flex; gap:0; margin-bottom:0; }
+.tab-btn { flex:1; padding:8px; background:#2a1a0a; border:1px solid #4a3a20; cursor:pointer;
+  font-size:13px; color:#c8a060; font-family:inherit; transition:.2s; }
+.tab-btn.active { background:#4a3010; color:#ffd700; border-bottom:none; }
+.tab-panel { background:#2a1a0a; border:1px solid #4a3a20; padding:14px; border-radius:0 0 6px 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>📝 文言文阅读精讲</h1>
+<div class="sub">实词·虚词·翻译·练习，一站式学习</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('t1')">《陋室铭》</button>
+  <button class="tab-btn" onclick="showTab('t2')">《师说》节选</button>
+  <button class="tab-btn" onclick="showTab('t3')">实词练习</button>
+</div>
+
+<!-- 陋室铭 -->
+<div class="tab-panel" id="t1">
+  <div class="article-title">陋室铭</div>
+  <div class="article-author">唐·刘禹锡</div>
+  <div class="wenyan-text">
+    山不在高，有仙则名。水不在深，有龙则灵。斯是陋室，惟吾德馨。苔痕上阶绿，草色入帘青。谈笑有鸿儒，往来无白丁。可以调素琴，阅金经。无丝竹之乱耳，无案牍之劳形。南阳诸葛庐，西蜀子云亭。孔子云：何陋之有？
+  </div>
+  <div class="section-title">📖 重点词语注释</div>
+  <div class="notes">
+    <div class="note-item"><span class="keyword">名（动词）</span>：<span class="meaning">出名、著名</span>（"有仙则名"—— 名词活用为动词）</div>
+    <div class="note-item"><span class="keyword">灵</span>：<span class="meaning">神奇、灵验</span></div>
+    <div class="note-item"><span class="keyword">惟</span>：<span class="meaning">只，仅</span></div>
+    <div class="note-item"><span class="keyword">馨</span>：<span class="meaning">香气，这里指品德高尚</span></div>
+    <div class="note-item"><span class="keyword">鸿儒</span>：<span class="meaning">博学的人（鸿：大；儒：读书人）</span></div>
+    <div class="note-item"><span class="keyword">白丁</span>：<span class="meaning">没有学问的人，平民</span></div>
+    <div class="note-item"><span class="keyword">素琴</span>：<span class="meaning">不加装饰的琴</span></div>
+    <div class="note-item"><span class="keyword">丝竹</span>：<span class="meaning">弦乐、管乐，泛指音乐</span></div>
+    <div class="note-item"><span class="keyword">案牍</span>：<span class="meaning">官府文书，泛指公务</span></div>
+    <div class="note-item"><span class="keyword">劳形</span>：<span class="meaning">使身体劳累（劳：使动用法）</span></div>
+  </div>
+  <div class="section-title">🔄 译文</div>
+  <div class="trans-text">
+    山不一定要高，有仙人居住就成名了；水不一定要深，有龙在就有灵气了。这是间简陋的屋子，只因我（屋主）的品德高尚（而不感到简陋）。苔痕碧绿，爬上台阶；草色青葱，映入帘内。来往交谈的都是博学之人，没有粗俗无学问之辈。可以弹奏不加装饰的琴，阅读佛经。没有世俗的音乐扰乱心绪，没有公务文书劳累身形。（好比）南阳诸葛亮的草庐，西蜀扬子云的亭子。孔子说：有什么简陋的呢？
+  </div>
+</div>
+
+<!-- 师说节选 -->
+<div class="tab-panel" id="t2" style="display:none">
+  <div class="article-title">师说（节选）</div>
+  <div class="article-author">唐·韩愈</div>
+  <div class="wenyan-text">
+    古之学者必有师。师者，所以传道受业解惑也。人非生而知之者，孰能无惑？惑而不从师，其为惑也，终不解矣。
+  </div>
+  <div class="section-title">📖 重点词语注释</div>
+  <div class="notes">
+    <div class="note-item"><span class="keyword">学者</span>：<span class="meaning">求学的人（古今异义！现代指有学问的人）</span></div>
+    <div class="note-item"><span class="keyword">所以</span>：<span class="meaning">用来……的（古今异义！现代表因果关系）</span></div>
+    <div class="note-item"><span class="keyword">传道</span>：<span class="meaning">传授儒家思想道义</span></div>
+    <div class="note-item"><span class="keyword">受业</span>：<span class="meaning">教授学业（受=授）</span></div>
+    <div class="note-item"><span class="keyword">解惑</span>：<span class="meaning">解答疑惑</span></div>
+    <div class="note-item"><span class="keyword">孰</span>：<span class="meaning">谁，哪个（疑问代词）</span></div>
+    <div class="note-item"><span class="keyword">从</span>：<span class="meaning">跟随，拜（从师）</span></div>
+  </div>
+  <div class="section-title">💡 句式分析</div>
+  <div class="notes">
+    <div class="note-item">「<span class="keyword">师者，所以传道受业解惑也</span>」—— 判断句（…者，…也）</div>
+    <div class="note-item">「<span class="keyword">人非生而知之者</span>」—— 否定判断句</div>
+    <div class="note-item">「<span class="keyword">孰能无惑？</span>」—— 反问句，强调人人有疑惑</div>
+  </div>
+  <div class="section-title">🔄 译文</div>
+  <div class="trans-text">
+    古代求学的人一定有老师。老师，是用来传授道义、讲授学业、解答疑惑的人。人不是生下来就懂道理的，谁能没有疑惑？有了疑惑却不去跟随老师学习，那些疑惑，最终也不会解开。
+  </div>
+</div>
+
+<!-- 实词练习 -->
+<div class="tab-panel" id="t3" style="display:none">
+  <div class="section-title">📝 文言实词练习（点击选择）</div>
+  <div id="quizContainer"></div>
+</div>
+</div>
+
+<script>
+function showTab(id) {
+  ['t1','t2','t3'].forEach(t => {
+    document.getElementById(t).style.display = t===id ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['t1','t2','t3'][i]===id);
+  });
+}
+
+const quizzes = [
+  { q:'下列"之"字用法与"孔子云：何陋之有"相同的是：', opts:['A. 学而时习之（代词）','B. 何陋之有（宾语前置标志）','C. 君将哀而生之乎','D. 属予作文以记之'], ans:1, explain:'"何陋之有"为宾语前置，"之"是结构助词，无实义。'},
+  { q:'"山不在高，有仙则名"中"名"的词类活用是：', opts:['A. 名词用作动词','B. 形容词用作动词','C. 使动用法','D. 意动用法'], ans:0, explain:'"名"本义是名词（名声），这里活用为动词，意为"出名、著名"。'},
+  { q:'"无案牍之劳形"中"劳"的用法是：', opts:['A. 形容词','B. 名词','C. 动词（使动用法）','D. 副词'], ans:2, explain:'"劳形"即"使身体劳累"，"劳"为使动用法。'},
+];
+
+const qc = document.getElementById('quizContainer');
+quizzes.forEach((q, qi) => {
+  const div = document.createElement('div'); div.className='quiz';
+  div.innerHTML = `<div class="quiz-q">${qi+1}. ${q.q}</div><div class="quiz-opts" id="opts${qi}"></div><div class="result-msg" id="res${qi}"></div>`;
+  qc.appendChild(div);
+  const optsDiv = div.querySelector(`#opts${qi}`);
+  q.opts.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.textContent = opt;
+    btn.onclick = function() {
+      const btns = optsDiv.querySelectorAll('button');
+      btns.forEach(b=>b.disabled=true);
+      if(oi===q.ans){ btn.classList.add('correct'); document.getElementById('res'+qi).innerHTML='✅ 正确！'+q.explain; document.getElementById('res'+qi).style.color='#a5d6a7'; }
+      else { btn.classList.add('wrong'); btns[q.ans].classList.add('correct'); document.getElementById('res'+qi).innerHTML='❌ '+q.explain; document.getElementById('res'+qi).style.color='#ef9a9a'; }
+    };
+    optsDiv.appendChild(btn);
+  });
+});
+</script>
+</body>
+</html>

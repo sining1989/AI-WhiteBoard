@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>数学 - 勾股定理可视化证明</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#1a1a2e; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; height:100vh; font-family:"Microsoft YaHei",sans-serif;
+  overflow:hidden; user-select:none; color:#fff; }
+h1 { font-size:20px; margin-bottom:4px; }
+p  { color:#aaa; font-size:12px; margin-bottom:8px; }
+canvas { border-radius:8px; }
+.controls { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; justify-content:center; }
+button {
+  padding:7px 14px; border-radius:6px; border:none; cursor:pointer;
+  font-size:13px; font-family:inherit; background:#1565c0; color:#fff; transition:.2s;
+}
+button:hover { background:#0d47a1; }
+.params { display:flex; gap:16px; margin-top:8px; font-size:12px; color:#90caf9; align-items:center; }
+input[type=range] { width:80px; accent-color:#4285f4; }
+.formula { font-size:18px; color:#ffc107; margin-top:6px; font-weight:bold; }
+</style>
+</head>
+<body>
+<h1>📐 勾股定理可视化证明</h1>
+<p>a² + b² = c²，拖动滑块改变直角三角形边长，观察面积关系</p>
+<canvas id="cv" width="520" height="320"></canvas>
+<div class="params">
+  <span>a = <b id="va">60</b></span>
+  <input type="range" id="sldA" min="30" max="110" value="60">
+  <span>b = <b id="vb">80</b></span>
+  <input type="range" id="sldB" min="30" max="110" value="80">
+</div>
+<div class="formula" id="formula">60² + 80² = 100²　→　3600 + 6400 = 10000 ✓</div>
+<div class="controls">
+  <button id="btnAnim">▶ 播放证明动画</button>
+  <button id="btnReset">🔄 重置</button>
+</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+let a=60, b=80, animPhase=0, animRunning=false;
+
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  const c = Math.sqrt(a*a+b*b);
+  // 中心三角形
+  const ox = 200, oy = H/2;
+  const A = {x:ox, y:oy+b/2};
+  const B = {x:ox, y:oy-b/2};
+  const C = {x:ox+a, y:oy+b/2};
+
+  // a² 正方形（底部）
+  const alpha = animPhase > 0.3 ? Math.min(1, (animPhase-0.3)/0.3) : 0;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(66,133,244,0.35)';
+  ctx.strokeStyle = '#4285f4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.rect(A.x, A.y, a, a);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#4285f4'; ctx.font='bold 14px sans-serif'; ctx.globalAlpha=alpha;
+  ctx.fillText('a²='+Math.round(a*a), A.x+a/2-20, A.y+a/2+5);
+  ctx.globalAlpha=1;
+
+  // b² 正方形（左侧）
+  const beta = animPhase > 0.5 ? Math.min(1, (animPhase-0.5)/0.3) : 0;
+  ctx.globalAlpha = beta;
+  ctx.fillStyle = 'rgba(52,168,83,0.35)';
+  ctx.strokeStyle = '#34a853';
+  ctx.beginPath();
+  ctx.rect(B.x-b, B.y, b, b);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#34a853'; ctx.font='bold 14px sans-serif';
+  ctx.fillText('b²='+Math.round(b*b), B.x-b/2-20, B.y+b/2+5);
+  ctx.globalAlpha=1;
+
+  // c² 正方形（斜边，旋转）
+  const gamma = animPhase > 0.75 ? Math.min(1, (animPhase-0.75)/0.25) : 0;
+  ctx.globalAlpha = gamma;
+  const angle = Math.atan2(B.y-A.y, B.x-A.x);  // 修正：斜边方向
+  ctx.save();
+  ctx.translate(A.x, A.y);
+  ctx.rotate(angle + Math.PI/2);
+  ctx.fillStyle = 'rgba(234,67,53,0.35)';
+  ctx.strokeStyle = '#ea4335';
+  ctx.beginPath(); ctx.rect(-c, 0, c, c); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#ea4335'; ctx.font='bold 14px sans-serif';
+  ctx.fillText('c²='+Math.round(c*c), -c/2-20, c/2);
+  ctx.restore();
+  ctx.globalAlpha=1;
+
+  // 三角形
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.fillStyle='rgba(255,255,255,0.06)';
+  ctx.beginPath();
+  ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.lineTo(C.x,C.y); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // 直角符号
+  ctx.strokeStyle='#ffc107'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.rect(A.x, A.y-12, 12, 12); ctx.stroke();
+  // 边长标注
+  ctx.fillStyle='#fff'; ctx.font='14px Microsoft YaHei';
+  ctx.fillText('a='+Math.round(a), A.x+a/2-8, A.y+14);
+  ctx.fillText('b='+Math.round(b), A.x-28, (A.y+B.y)/2);
+  ctx.fillText('c='+Math.round(c), (A.x+B.x)/2+a/2+4, (A.y+B.y)/2);
+
+  // 公式更新
+  document.getElementById('formula').textContent =
+    `${Math.round(a)}² + ${Math.round(b)}² = ${Math.round(c)}²　→　` +
+    `${Math.round(a*a)} + ${Math.round(b*b)} = ${Math.round(c*c)} ✓`;
+}
+
+function anim() {
+  if (!animRunning) return;
+  animPhase = Math.min(1, animPhase + 0.012);
+  draw();
+  if (animPhase < 1) requestAnimationFrame(anim);
+  else { animRunning = false; document.getElementById('btnAnim').textContent='▶ 重播动画'; }
+}
+
+draw();
+document.getElementById('sldA').addEventListener('input',function(){ a=+this.value; document.getElementById('va').textContent=a; draw(); });
+document.getElementById('sldB').addEventListener('input',function(){ b=+this.value; document.getElementById('vb').textContent=b; draw(); });
+document.getElementById('btnAnim').addEventListener('click',()=>{ animPhase=0; animRunning=true; anim(); });
+document.getElementById('btnReset').addEventListener('click',()=>{ animPhase=0; animRunning=false; draw(); });
+</script>
+</body>
+</html>

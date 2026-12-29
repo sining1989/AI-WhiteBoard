@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物理实验 - 凸透镜成像</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #1a1a2e;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100vh;
+  font-family: "Microsoft YaHei", sans-serif; overflow: hidden;
+}
+.title { color: #fff; font-size: 22px; margin-bottom: 8px; letter-spacing: 2px; }
+.sub { color: #aaa; font-size: 13px; margin-bottom: 24px; }
+canvas { background: transparent; border-radius: 12px; display: block; }
+.ctrl-bar { display: flex; gap: 12px; margin-top: 16px; }
+.btn { padding: 8px 24px; border: none; border-radius: 20px; font-size: 14px; cursor: pointer; font-family: inherit; }
+.btn-blue { background: #4285f4; color: #fff; }
+.btn-blue:hover { background: #3367d6; }
+.btn-gray { background: #444; color: #ccc; }
+.btn-gray:hover { background: #555; }
+.slider-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: #ccc; font-size: 13px; }
+input[type=range] { width: 200px; }
+.hint { color: #888; font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="title">🔬 物理实验：凸透镜成像规律</div>
+<div class="sub">拖动滑块改变蜡烛位置，观察像的大小与虚实</div>
+<canvas id="lab" width="800" height="360"></canvas>
+<div class="slider-row">
+  <label>蜡烛位置：</label>
+  <input type="range" id="sliderObj" min="50" max="350" value="120">
+</div>
+<div class="ctrl-bar">
+  <button class="btn btn-blue" id="btnAnimate">▶ 动画演示</button>
+  <button class="btn btn-gray" id="btnReset">↺ 重置</button>
+</div>
+<div class="hint" id="hint">提示：拖动滑块改变蜡烛位置，观察成像变化</div>
+
+<script>
+const canvas = document.getElementById('lab');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const CX = W / 2, CY = H / 2;
+const FL = 120;
+
+let objX = 120;
+let animating = false, animFrame = 0;
+
+function drawLab() {
+  ctx.clearRect(0, 0, W, H);
+
+  // 光轴
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(0, CY); ctx.lineTo(W, CY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.font = '11px Microsoft YaHei';
+  ctx.fillText('主光轴', CX + 8, CY - 8);
+
+  // 凸透镜
+  ctx.strokeStyle = '#a8e6cf'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(CX, CY - 100); ctx.lineTo(CX, CY + 100); ctx.stroke();
+  ctx.fillStyle = '#a8e6cf'; ctx.lineWidth = 2;
+  [[0,-1],[0,1]].forEach(([dx,dy]) => {
+    ctx.beginPath();
+    ctx.moveTo(CX, CY + dy * 100);
+    ctx.lineTo(CX - 10, CY + dy * 85);
+    ctx.lineTo(CX + 10, CY + dy * 85);
+    ctx.closePath(); ctx.fill();
+  });
+  ctx.fillStyle = '#f9ca24'; ctx.font = '12px Microsoft YaHei';
+  ctx.fillText('F', CX + FL / 2 - 4, CY - 12);
+  ctx.fillText('2F', CX + FL * 2 - 8, CY - 12);
+
+  // 蜡烛
+  const candleW = 14, candleH = 60;
+  ctx.fillStyle = '#ff6b6b';
+  ctx.fillRect(objX - candleW / 2, CY - candleH, candleW, candleH);
+  // 火焰
+  ctx.fillStyle = 'rgba(255,200,50,0.8)';
+  ctx.beginPath();
+  ctx.arc(objX, CY - candleH, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f9ca24';
+  ctx.beginPath();
+  ctx.moveTo(objX, CY - candleH);
+  ctx.quadraticCurveTo(objX + 6, CY - candleH - 10, objX, CY - candleH - 20);
+  ctx.quadraticCurveTo(objX - 6, CY - candleH - 10, objX, CY - candleH);
+  ctx.fill();
+
+  ctx.fillStyle = '#fff'; ctx.font = '12px Microsoft YaHei';
+  ctx.fillText('物体', objX - 14, CY + 20);
+
+  const u = Math.abs(objX - CX);
+  let v = 0, imgH = 0, isReal = true, hasImage = true;
+
+  if (u > FL) {
+    v = (FL * u) / (u - FL);
+    isReal = true;
+  } else if (u === FL) {
+    hasImage = false;
+  } else {
+    v = (FL * u) / (u - FL);
+    isReal = false;
+  }
+  if (hasImage && u > 0) imgH = candleH * Math.abs(v) / u;
+
+  // 光线
+  ctx.strokeStyle = 'rgba(255,220,80,0.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+  if (hasImage && isReal) {
+    ctx.beginPath(); ctx.moveTo(objX + candleW / 2, CY - candleH / 2);
+    ctx.lineTo(CX, CY - candleH / 2);
+    ctx.lineTo(CX + v, CY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(objX + candleW / 2, CY - candleH / 2);
+    ctx.lineTo(CX - (CX - (objX + candleW / 2)) * Math.abs(v) / u, CY); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // 像
+  if (hasImage) {
+    ctx.font = '13px Microsoft YaHei';
+    if (isReal && v > 0) {
+      const imgX = CX + v;
+      const imgY = CY - imgH;
+      ctx.fillStyle = 'rgba(79,195,247,0.7)';
+      ctx.fillRect(imgX - 7, imgY, 14, imgH);
+      ctx.beginPath(); ctx.arc(imgX, imgY + imgH / 2, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4fc3f7';
+      ctx.fillText('像', imgX - 8, CY + imgH + 20);
+      const mag = Math.abs(v / u);
+      let desc = '';
+      if (u > 2 * FL) desc = '物距>2F → 倒立、缩小、实像';
+      else if (u === 2 * FL) desc = '物距=2F → 倒立、等大、实像';
+      else if (u > FL && u < 2 * FL) desc = '物距>F且<2F → 倒立、放大、实像';
+      else if (u < FL) desc = '物距<F → 正立、放大、虚像';
+      ctx.fillStyle = '#aaa';
+      ctx.fillText(desc, W / 2 - 180, H - 20);
+    } else if (!isReal) {
+      const imgX = CX - 80;
+      const imgY = CY - imgH;
+      ctx.fillStyle = 'rgba(79,195,247,0.5)';
+      ctx.fillRect(imgX - 7, imgY, 14, imgH);
+      ctx.fillStyle = '#aaa';
+      ctx.fillText('虚像（正立、放大）', W / 2 - 100, H - 20);
+    }
+  } else {
+    ctx.fillStyle = '#aaa'; ctx.font = '13px Microsoft YaHei';
+    ctx.fillText('物距=F → 不成像', W / 2 - 80, H - 20);
+  }
+}
+
+function loop() {
+  if (animating) {
+    animFrame++;
+    if (animFrame % 3 === 0) {
+      objX += 0.6;
+      if (objX > 310) objX = 80;
+      document.getElementById('sliderObj').value = objX;
+    }
+  }
+  drawLab();
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('sliderObj').addEventListener('input', e => {
+  objX = parseInt(e.target.value); animating = false;
+  document.getElementById('btnAnimate').textContent = '▶ 动画演示';
+});
+document.getElementById('btnAnimate').addEventListener('click', () => {
+  animating = !animating;
+  document.getElementById('btnAnimate').textContent = animating ? '⏸ 暂停' : '▶ 动画演示';
+});
+document.getElementById('btnReset').addEventListener('click', () => {
+  objX = 120; animating = false; animFrame = 0;
+  document.getElementById('sliderObj').value = 120;
+  document.getElementById('btnAnimate').textContent = '▶ 动画演示';
+});
+
+drawLab();
+loop();
+</script>
+</body>
+</html>
