@@ -3,6 +3,8 @@
 > 基于 QGraphicsView 框架，采用 **插件化 + 工程化**设计原则，  
 > 集成 **6 大工业级拓展功能模块**的完整 C++ 白板开发方案
 
+<img width="1920" height="1080" alt="课件" src="https://github.com/user-attachments/assets/e8d69dd3-3c5c-453e-910c-65e6584fc2d8" />
+
 ---
 
 ## 🚀 项目概述
